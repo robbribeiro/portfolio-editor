@@ -1,0 +1,1 @@
+Coloque as imagens de capa/thumbnail (proporção 9:16, formato .jpg, .webp ou .png) nesta pasta e referencie o caminho em js/data.js (ex: "assets/thumbnails/capa-01.jpg").

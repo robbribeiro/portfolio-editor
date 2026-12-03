@@ -1,0 +1,7 @@
+# Vídeos pesados ficam hospedados no Cloudflare R2 (não enviar para GitHub/Vercel)
+assets/videos/
+
+# Arquivos temporários do sistema / editor
+.DS_Store
+Thumbs.db
+desktop.ini

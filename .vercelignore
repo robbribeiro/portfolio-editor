@@ -1,0 +1,2 @@
+# Não enviar os vídeos pesados para a Vercel (eles ficam no Cloudflare R2)
+assets/videos/
