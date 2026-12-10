@@ -291,21 +291,9 @@
       transform: translateY(-1px)
     }
 
-    nav a.l.on:not(.nav-cta) {
+    nav a.l.on {
       border-color: var(--acc2);
       color: var(--acc2)
-    }
-
-    nav a.l.nav-cta {
-      background: var(--acc);
-      border-color: #2563eb;
-      color: #ffffff
-    }
-
-    nav a.l.nav-cta:hover {
-      background: #1d4ed8;
-      border-color: #3b82f6;
-      color: #ffffff
     }
 
     .lang-switch {
@@ -1231,7 +1219,7 @@
         projects: 4,
         comment: {
           pt: "Editor cronicamente online que adapta a edição para o seu tipo de humor, entrega os trampos rápido e é muito gente boa, recomendo 🫵🏻🩷",
-          en: "Chronically online editor who adapts the edit to your sense of humor, delivers fast, and is super chill — I recommend 🫵🏻🩷"
+          en: "Chronically online editor who adapts the edit to your sense of humor, delivers fast, and is super chill, I recommend 🫵🏻🩷"
         },
         videos: [
           { id: "c01-v01", title: "Sai amiga sai", ratio: "9:16", video: "assets/videos/anaxts9/saiamigasai-reeditado.mp4", thumb: "assets/thumbnails/anaxts9/saiamigasaithumb.jpg", link: "" },
@@ -1594,7 +1582,7 @@
     function syncNav() {
       const y = scrollY, end = innerHeight + y >= document.documentElement.scrollHeight - 40;
       let id = end ? secs[secs.length - 1].id : "";
-      if (!end) for (const s of secs) if (s.offsetTop <= y + innerHeight * .38) id = s.id;
+      if (!end) for (const s of secs) if (s.getBoundingClientRect().top <= innerHeight * .38) id = s.id;
       links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
     }
     addEventListener("scroll", syncNav, { passive: true });
