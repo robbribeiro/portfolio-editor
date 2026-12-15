@@ -1,7 +1,15 @@
 # Vídeos pesados ficam hospedados no Cloudflare R2 (não enviar para GitHub/Vercel)
 assets/videos/
 
+# Dependências e build Vite
+node_modules/
+dist/
+
 # Arquivos temporários do sistema / editor
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Raw imports. Only the selected runtime assets in public are needed.
+assets-master-media/
+assets-master-fonts/

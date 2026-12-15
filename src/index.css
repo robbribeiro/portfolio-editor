@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+@font-face { font-family: "Burbank Big"; src: url("/fonts/Burbank-Big-Regular-Bold.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: "Burbank Small"; src: url("/fonts/Burbank-Small-Bold.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: "Burbank Small"; src: url("/fonts/Burbank-Small-Medium.woff2") format("woff2"); font-weight: 400 599; font-display: swap; }
+
+@layer base {
+  :root {
+    --font-display: "Burbank Big", "Trebuchet MS", system-ui, sans-serif;
+    --font-body: "Burbank Small", "Trebuchet MS", system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    margin: 0;
+    background: linear-gradient(180deg, #0074c2 0%, #004e8c 55%, #003563 100%);
+    color: #0f172a;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: #38bdf8;
+    color: #082f49;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tab {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Authentic 2006 Club Penguin glossy blue dock & buttons */
+.cp-dock {
+  background: linear-gradient(180deg, #4cc3ff 0%, #0e8be0 48%, #026bc0 52%, #0058a8 100%);
+  border: 3px solid #ffffff;
+  box-shadow:
+    0 0 0 2px #003c75,
+    0 6px 14px rgba(0, 20, 48, 0.55),
+    inset 0 2px 1px rgba(255, 255, 255, 0.65);
+}
+
+.cp-dock-btn {
+  background: linear-gradient(180deg, #7cd7ff 0%, #1c99ec 50%, #0673c7 100%);
+  border: 2px solid #003f7a;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.75),
+    0 2px 0 rgba(0, 40, 82, 0.65);
+}
+
+.cp-dock-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.cp-dock-btn:active {
+  transform: translateY(1px);
+}
+
+.cp-dock-btn-active {
+  background: linear-gradient(180deg, #ffe26a 0%, #f5b301 55%, #d98200 100%);
+  border: 2px solid #5c3300;
+  color: #2b1600;
+}
+
+.cp-frame {
+  border: 4px solid #ffffff;
+  box-shadow:
+    0 0 0 3px #003d73,
+    0 18px 42px rgba(0, 18, 42, 0.55);
+}
+
+.cp-card {
+  border: 3px solid #0f172a;
+  box-shadow:
+    0 5px 0 rgba(15, 23, 42, 0.35),
+    0 14px 32px rgba(0, 20, 48, 0.35);
+}
+
+.cp-comic-text {
+  font-family: var(--font-display);
+  -webkit-text-stroke: 1.5px #0f172a;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 rgba(15, 23, 42, 0.85);
+}
+
+@keyframes cpWaddle {
+  0%, 100% {
+    transform: translateY(0px) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(5deg);
+  }
+}
+
+.penguin-walking {
+  animation: cpWaddle 0.24s ease-in-out infinite;
+}
+
+@keyframes scenePop {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.scene-enter {
+  animation: scenePop 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .penguin-walking,
+  .scene-enter {
+    animation: none !important;
+  }
+}
+
+/* The photo and inventory use separate panels so the avatar stays visible. */
+.rob-card {
+  position:absolute; z-index:45; width:clamp(150px,38cqw,244px); aspect-ratio:464/648;
+  background:url(/media/ui/card-bg-player.png) center/100% 100% no-repeat;
+  color:white; filter:drop-shadow(0 4px 6px #00244966);
+  left:clamp(4px,var(--card-x),100cqw - 412px);
+  top:clamp(4px,var(--card-y),62cqw - 345px);
+}
+.rob-header { position:absolute; inset:0 0 auto; height:18%; display:grid; place-items:end center; font:bold 21px var(--font-display); padding-bottom:2%; cursor:grab; touch-action:none; }
+.atlas-close { position:absolute; z-index:2; top:6%; right:3%; width:28px; height:28px; display:grid; place-items:center; background:url(/media/ui/grey-button.png) center/contain no-repeat; cursor:pointer; }
+.atlas-close svg { width:17px; height:17px; color:#414b57; stroke-width:4; }
+.atlas-close:hover { filter:brightness(1.16); }
+.rob-photo { position:absolute; inset:18% 5.6% 19%; background:url(/media/ui/card-photo.png) center/100% 100%; border-radius:6%; overflow:hidden; pointer-events:none; }
+.rob-photo img,.rob-body { position:absolute; width:144%; max-width:none; height:144%; left:-22%; top:-25%; }
+.rob-body { mask:url(/media/ui/paperdoll-body.png) center/contain no-repeat; background-image:url(/media/ui/paperdoll-body.png); background-size:contain; background-blend-mode:multiply; }
+.rob-buttons { position:absolute; inset:81% 0 0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; }
+.rob-items { position:absolute; left:99%; width:158px; top:14%; max-height:84%; overflow:auto; border:3px solid white; border-left:0; border-radius:0 16px 16px 0; background:#00559e; padding:10px; }
+.island-overlay { position:absolute; inset:0; z-index:50; display:grid; place-items:center; background:#001e4499; }
+.island-map { position:relative; width:min(88cqw,980px); aspect-ratio:1040/710; background:url(/media/ui/island.png) center/contain no-repeat; filter:drop-shadow(0 5px 8px #00335e80); }
+.island-map h2 { position:absolute; left:4%; top:5%; color:#003c75; font:bold clamp(12px,2.5cqw,30px) var(--font-display); text-shadow:0 2px white; }
+.island-map .atlas-close { top:4%; width:clamp(24px,4cqw,46px); height:auto; aspect-ratio:1; }
+.island-building { position:absolute; top:48%; width:8%; height:16%; border-radius:30%; cursor:pointer; }
+.island-building:is(:hover,:focus-visible) { outline:3px solid #ffce25; background:#ffff7633; }
+.island-map nav { position:absolute; bottom:9%; left:5%; width:90%; display:flex; justify-content:center; gap:1%; }
+.island-map nav button { cursor:pointer; background:#0077bf; border:2px solid white; border-radius:30px; padding:.45em .95em; font:bold clamp(10px,1.65cqw,20px) var(--font-display); color:white; box-shadow:0 2px #003465; }
+.island-map nav button:is(:hover,[aria-current]) { background:#ffd539; color:#003366; }
+@container (max-width:660px) {
+  .rob-card { width:min(39cqw,212px); left:3%!important; top:3%!important; }
+  .rob-header { font-size:14px; }
+  .rob-items { width:46cqw; top:6%; max-height:94%; padding:5px; }
+  .rob-items .grid-cols-1 { grid-template-columns:repeat(2,1fr); }
+  .rob-items .grid-cols-1 button { padding:4px 2px; text-align:center; white-space:normal; line-height:1.05; }
+  .rob-buttons span { display:none; }
+  .rob-buttons > div { transform:scale(.72); }
+  .island-map nav button { padding:.35em .5em; }
+}
+@container (max-width:400px) {
+  .rob-items .grid-cols-5 button { height:18px; }
+  .rob-items .grid-cols-5 { gap:3px; }
+  .rob-items .grid-cols-1 button { padding:2px; }
+  .rob-items .mt-2 { margin-top:4px; }
+}
+
+.portfolio-stage {
+  min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; padding:12px max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+}
+.portfolio-stage .cp-frame { max-width:min(1280px,calc((100dvh - 112px) * 19 / 12)); }
+.portfolio-stage button:focus-visible { outline:3px solid #ffe04b; outline-offset:2px; }
+.portfolio-links { display:flex; gap:12px; margin:0 auto 16px; }
+.portfolio-links button {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  background:linear-gradient(#fff,#c5ebff); border:2px solid #032e58;
+  border-radius:22px; box-shadow:0 3px #022952,inset 0 0 0 2px white;
+  color:#05335c; padding:7px 20px; font:800 18px var(--font-display); cursor:pointer;
+}
+.portfolio-links svg { width:20px; height:20px; stroke-width:2.25; }
+.portfolio-links button:first-child { background:linear-gradient(#ffe979,#ffb921); box-shadow:0 3px #022952,inset 0 0 0 2px #fff2ac; }
+.portfolio-links button:hover { filter:brightness(1.08); }
+.portfolio-links button:active { transform:translateY(2px); }
+.mobile-brand,.touch-hint { display:none; }
+dialog.island-overlay { position:fixed; width:100vw; height:100dvh; max-height:none; max-width:none; border:0; padding:0; }
+dialog.island-overlay::backdrop { background:transparent; }
+dialog.island-overlay:not([open]) { display:none; }
+dialog .island-map { width:min(96vw,132dvh,980px); }
+@media (pointer:coarse), (max-width:700px) {
+  .key-hint { display:none; }
+  .touch-hint { display:block; text-align:center; font-size:15px; color:#d8f2ff; margin-top:16px; }
+}
+@media (max-width:700px) and (orientation:portrait) {
+  .portfolio-stage { padding-block:20px; background:radial-gradient(ellipse at 50% 33%,#1297e4,transparent 70%); }
+  .mobile-brand { display:flex; align-items:center; gap:14px; color:#fff; margin-bottom:24px; }
+  .brand-avatar {
+    width:84px; height:84px; border-radius:50%; border:4px solid white;
+    position:relative; overflow:hidden; background:#ffcc32;
+    box-shadow:0 4px 0 #004988,0 0 0 2px #004988;
+  }
+  .brand-avatar img, .brand-avatar .rob-body { position:absolute; width:155%; height:155%; left:-27.5%; top:-30%; max-width:none; }
+  .mobile-brand h1 { font:900 52px/.95 var(--font-display); text-shadow:0 4px #004586; }
+  .mobile-brand p { font:700 18px var(--font-body); }
+  .portfolio-links { order:3; width:100%; margin:20px 0 0; gap:6px; }
+  .portfolio-links button { flex:1; min-width:0; padding:12px 2px; font-size:clamp(14px,4.25vw,19px); gap:5px; }
+  .portfolio-links svg { width:17px; height:17px; }
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .portfolio-stage { padding-block:6px; }
+  .portfolio-stage .cp-frame { max-width:calc((100dvh - 12px) * 19 / 12); }
+  .portfolio-links { position:absolute; left:8px; flex-direction:column; gap:10px; width:calc((100vw - (100dvh - 12px) * 19 / 12) / 2 - 18px); }
+  .portfolio-links button { flex-direction:column; font-size:14px; gap:2px; padding:7px 0; }
+  .touch-hint,.key-hint { display:none; }
+}
+@media (orientation:landscape) and (max-height:540px) and (max-aspect-ratio: 21/10) {
+  .portfolio-links { position:static; width:auto; flex-direction:row; margin-bottom:9px; }
+  .portfolio-links button { padding:4px 12px; flex-direction:row; gap:5px; }
+  .portfolio-stage .cp-frame { max-width:calc((100dvh - 55px) * 19 / 12); }
+}
+
+@media (pointer:coarse) {
+  .cp-frame button[title$="(F2)"] { display:none; }
+  .island-map nav button { min-height:32px; }
+}
+@media (pointer:coarse) and (orientation:landscape) {
+  .cp-frame .cp-card span.sm\:inline { display:none; }
+}
+html:has(dialog[open]) { overflow:hidden; }

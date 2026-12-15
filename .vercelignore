@@ -1,2 +1,6 @@
 # Não enviar os vídeos pesados para a Vercel (eles ficam no Cloudflare R2)
 assets/videos/
+
+# Raw imports. Only the selected runtime assets in public are needed.
+assets-master-media/
+assets-master-fonts/
