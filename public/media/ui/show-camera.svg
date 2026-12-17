@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 32">
+  <defs>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="white"/><stop offset=".42" stop-color="#dde6eb"/><stop offset=".64" stop-color="#84919c"/><stop offset="1" stop-color="#424f60"/>
+    </linearGradient>
+    <radialGradient id="glass" cx=".35" cy=".26" r=".8">
+      <stop stop-color="#abecff"/><stop offset=".38" stop-color="#3875c2"/><stop offset=".68" stop-color="#182d6b"/><stop offset="1" stop-color="#060d26"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#07162a" stroke-width="1.7" stroke-linejoin="round">
+    <rect x="6" y="2" width="7" height="5" rx="2" fill="url(#metal)"/>
+    <rect x="2" y="4" width="31" height="22" rx="5" fill="#293341"/>
+    <path d="M2 14V9Q2 4 7 4H28Q33 4 33 9V14Z" fill="url(#metal)"/>
+    <rect x="20" y="7" width="9" height="4" rx="1" fill="#f8f9ff"/>
+    <circle cx="9" cy="9" r="2.1" fill="#fd493d"/>
+    <circle cx="22" cy="21" r="9.6" fill="url(#metal)"/>
+    <circle cx="23" cy="21" r="6.9" fill="url(#glass)"/>
+  </g>
+  <path d="M5 16V21Q5 24 8 24" fill="none" stroke="#657281" stroke-width="2"/>
+  <ellipse cx="21" cy="18" rx="2.3" ry="1.5" fill="white" transform="rotate(-28 21 18)"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -200 1520 1160" preserveAspectRatio="none" fill="none">
+  <defs>
+    <path id="near" d="M-12-90 Q82 0 174 85"/>
+    <path id="far" d="M-12-191 C93-93 160-9 260 68"/>
+  </defs>
+  <g stroke="#050304" stroke-width="12.5">
+    <use href="#near"/>
+    <use href="#far"/>
+  </g>
+  <g stroke="#6b565b" stroke-width="7">
+    <use href="#near"/>
+    <use href="#far"/>
+  </g>
+  <g stroke="#957f82" stroke-width="2.7" transform="translate(1.2 -1.5)">
+    <use href="#near"/>
+    <use href="#far"/>
+  </g>
+</svg>

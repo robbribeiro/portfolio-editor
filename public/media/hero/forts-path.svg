@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -320 1520 540">
+  <!-- The snow dips between the two stands of pines, then behind the stadium. -->
+  <path fill="#eef1f6" d="M0-155Q221-55 422-121C561-169 624-106 743-113S964-228 1152-172Q1296-123 1520-198V220H0Z"/>
+  <path fill="#d8e0eb" d="M0-67C223 40 421-125 637-77Q705-59 795-85C977-137 1009-98 1147-119L1520-147V220H0Z"/>
+  <path fill="#b5c1d3" d="M0-22L332-72Q430-45 561-66C702-94 764-32 945-76Q1071-104 1260-67L1520-41V220H0Z"/>
+  <path fill="#fff" d="M0 46C218 143 371-19 562-38Q698-57 783-28C960 11 981-67 1182-25L1520-92V220H0Z"/>
+  <path fill="#e8edf4" d="M0 91C242 134 319 13 500 1Q449 37 350 82L0 182Z M777-17C917 21 1120-72 1240-7Q1018-21 931 38Z"/>
+  <path fill="#d0d9e4" d="M0 114Q290-2 500 79C664 145 790 127 907 69Q1076-8 1520 91V220H0Z"/>
+  <path fill="#f6f8fb" d="M290 164Q419 84 517 118C708 185 723 149 869 121L1054 220H262Z"/>
+  <g fill="#abb9cb">
+    <ellipse cx="117" cy="86" rx="84" ry="19"/>
+    <ellipse cx="1136" cy="-50" rx="143" ry="21"/>
+    <ellipse cx="1305" cy="-30" rx="110" ry="19"/>
+    <ellipse cx="548" cy="31" rx="35" ry="9"/>
+    <ellipse cx="811" cy="45" rx="35" ry="9"/>
+    <ellipse cx="662" cy="46" rx="32" ry="9"/>
+    <path d="M377 43Q413 63 465 31L565-18 541-25Z"/>
+  </g>
+  <path fill="#c5cfdd" d="M649 37Q728 18 824 34L798 46Q744 33 671 49Z"/>
+</svg>

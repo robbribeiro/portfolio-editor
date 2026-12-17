@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -220 1520 600">
+  <!-- Snow slope behind the storefronts, on the same grid as the Town atlas. -->
+  <path fill="#edf1f7" d="M0-18Q175 47 334-12C505-63 593 51 745 5S1020 32 1173-20Q1354-76 1520-111V380H0Z"/>
+  <path fill="#d1dae6" d="M0 66Q222 102 324 26Q411-6 494 14C365 35 398 159 558 105C723 62 826 119 991 37Q1068 9 1209 41L1520 16V378H0Z"/>
+  <path fill="#b4c1d2" d="M245 207Q401 4 626 71Q535 81 679 279L316 263Z
+    M781 140Q938 80 1052 62Q987 97 1001 190L862 222Z"/>
+  <path fill="#f7f8fb" d="M291 149Q454 97 649 217Q749 263 975 190Q1093 149 1224 213V380H224Z"/>
+  <path fill="#c3cddd" d="M283 209Q505 143 663 263Q852 344 955 226Q1055 172 1198 261V358H283Z"/>
+  <!-- Banks at the treeline and the fence. -->
+  <path fill="#fff" stroke="#111" stroke-width="3" d="M-4 71Q99 22 229 120Q278 124 304 171L234 256Q66 216-4 255Z"/>
+  <path fill="#bbc7d5" d="M-2 173Q125 219 251 154L242 203Q164 237 110 218Q57 206-2 240Z"/>
+  <path fill="#fff" stroke="#111" stroke-width="3" d="M1130 108Q1151 44 1245 34Q1297-2 1353 11Q1441-65 1525-32V157Q1434 171 1301 228Z"/>
+  <path fill="#c5cfdb" d="M1381 52Q1477 26 1523 40V72Q1473 76 1445 91Q1363 103 1313 130L1266 110Z"/>
+  <path fill="#f7f9fc" d="M1330 209Q1423 111 1520 111V241Q1430 251 1367 342Z"/>
+  <g fill="#aebacb">
+    <ellipse cx="961" cy="14" rx="46" ry="13"/>
+    <ellipse cx="894" cy="35" rx="26" ry="6"/>
+    <ellipse cx="1464" cy="91" rx="39" ry="9"/>
+    <ellipse cx="93" cy="191" rx="69" ry="15"/>
+    <ellipse cx="163" cy="180" rx="44" ry="12"/>
+  </g>
+  <g fill="none" stroke="#c5d1dd" stroke-width="11" stroke-linecap="round">
+    <path d="M742-91l-5 9M744-62l-6 11M706-49l-9 9M698-19l-8 9M660-7l-7 8M657 26l-5 10M626 44l-2 9M632 70l-3 9"/>
+  </g>
+</svg>

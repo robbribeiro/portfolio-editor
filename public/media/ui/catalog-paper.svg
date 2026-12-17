@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1179 813" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="gutter">
+      <stop stop-color="#271509" stop-opacity="0"/>
+      <stop offset=".32" stop-color="#271509" stop-opacity=".15"/>
+      <stop offset=".34" stop-color="#271509" stop-opacity=".31"/>
+      <stop offset=".5" stop-color="#200c00" stop-opacity=".48"/>
+      <stop offset=".62" stop-color="#200c00" stop-opacity=".27"/>
+      <stop offset=".64" stop-color="#271509" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#271509" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="banner" x2="0" y2="1">
+      <stop stop-color="#ad4021"/><stop offset="1" stop-color="#973018"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#fff4d9" stop-opacity=".54"/>
+      <stop offset=".56" stop-color="#fff4d9" stop-opacity=".57"/>
+      <stop offset=".79" stop-color="#fff6dd" stop-opacity=".91"/>
+      <stop offset="1" stop-color="#fffaf0" stop-opacity=".75"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#paper)" d="M17 55H1151L1154 767C940 797 709 729 584 790C460 729 214 797 16 767Z"/>
+  <path fill="url(#banner)" stroke="#160e0a" stroke-width="3" d="M16 8C244 32 488-24 584 30C680-24 918 32 1152 8V106C908 126 690 70 584 128C489 70 234 126 16 106Z"/>
+  <path fill="url(#gutter)" d="M537 13Q567 19 584 30Q603 19 631 13V775L584 790L537 775Z"/>
+  <path d="M584 30V790" stroke="#170e09" stroke-width="3"/>
+</svg>

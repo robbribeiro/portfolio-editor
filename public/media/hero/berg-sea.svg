@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 520" preserveAspectRatio="none">
+  <defs>
+    <!-- Horizontal ocean color match with Beach bottom (#017FA8 -> #49C9F8 -> #017FA8) -->
+    <linearGradient id="sea-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#017FA8" />
+      <stop offset="26%" stop-color="#0195C5" />
+      <stop offset="50%" stop-color="#45C4F2" />
+      <stop offset="74%" stop-color="#0198CD" />
+      <stop offset="100%" stop-color="#017FA8" />
+    </linearGradient>
+    <!-- Vertical shift into Berg's bright upper ocean (#59CEF1 / #3FBEE6) -->
+    <linearGradient id="sea-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#017FA8" stop-opacity="0" />
+      <stop offset="55%" stop-color="#35BCE8" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#55CCF0" stop-opacity="0.88" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1520" height="520" fill="url(#sea-h)" />
+  <rect width="1520" height="520" fill="url(#sea-v)" />
+
+  <!-- Soft Club Penguin layered ocean currents -->
+  <path fill="#6BD8F8" fill-opacity="0.28" d="M210 130 Q540 85 880 125 T1460 110 L1460 220 Q1050 250 680 215 T160 230 Z" />
+  <path fill="#007AA4" fill-opacity="0.24" d="M0 40 Q260 100 520 70 T1080 90 Q1320 65 1520 85 L1520 145 Q1240 125 980 145 T340 135 Q160 150 0 115 Z" />
+
+  <!-- Hand-inked Club Penguin water ripple lines bridging Beach and Iceberg -->
+  <g fill="none" stroke="#022B47" stroke-linecap="round" stroke-opacity="0.72">
+    <path stroke-width="3.2" d="M118 92 Q212 118 326 104" />
+    <path stroke-width="2.4" d="M188 128 Q265 142 355 130" />
+    <path stroke-width="3" d="M1110 88 Q1235 112 1368 86" />
+    <path stroke-width="2.4" d="M1215 134 Q1315 148 1425 126" />
+    <path stroke-width="2.8" d="M590 142 Q740 162 910 140" />
+    <path stroke-width="2.2" d="M680 182 Q780 194 875 180" />
+  </g>
+</svg>

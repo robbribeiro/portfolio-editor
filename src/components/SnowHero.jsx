@@ -1,3 +1,4 @@
+import { drawSignature } from "./drawSignature";
 import { useEffect, useRef, useState } from "react";
 
 function paint(canvas, brand, line, [dock, forts, left, right]) {
@@ -9,27 +10,6 @@ function gradient(top,bottom,...colors){
   const g=c.createLinearGradient(0,top,0,bottom)
   colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v))
   return g
-}
-function logo(){
-  c.font='200px Big';c.letterSpacing='10px';c.wordSpacing='7px';c.textAlign='center'
-  const rows=[['ROB',566,219,-26],[line,915,105,140]]
-  function draw(row,stroke,width,dy=0){
-    const [text,w,h,y]=row
-    const m=c.measureText(text), cap=c.measureText('H').actualBoundingBoxAscent
-    c.save();c.translate(0,y+dy);c.scale(w/m.width,h/cap)
-    if(stroke){
-      c.strokeStyle=stroke;c.lineWidth=width*cap/h;c.strokeText(text,0,0)
-    }else c.fillText(text,0,0)
-    c.restore()
-  }
-  for(const layer of [['#146fae',99,10],['white',94,2],['#06519e',75,5],['#0077cf',72,0],['#42cfff',65,-5],['#0097ef',62,0],['#0a1923',29,11],['#0a1923',28,0]]){
-    rows.forEach(r=>draw(r,...layer))
-  }
-  rows.forEach((r,i)=>{
-    c.fillStyle=i?'#df6900':'#9caabe';draw(r,null,0,9)
-    c.fillStyle=i?gradient(20,130,'#fff459','#ffcd02','#ff9900'):gradient(-150,0,'#fff','#fff','#e2e8ef')
-    draw(r)
-  })
 }
   canvas.width=W*d;canvas.height=H*d
   const w=900*W/H, mobile=w<850
@@ -84,7 +64,7 @@ function logo(){
   c.lineJoin="round"
   c.save();c.translate(w/2,470)
   const s=Math.min(w*(mobile?.00072:.00046),1.04)
-  c.scale(s,s);logo();c.restore()
+  c.scale(s,s);drawSignature(c,line);c.restore()
 }
 
 export default function SnowHero({lang}) {
@@ -105,7 +85,7 @@ export default function SnowHero({lang}) {
       paint(landscape.current,brand.current,line,assets);
       setReady(true);
     }
-    Promise.all([document.fonts.load("100px Big",line), ...assets.map(image=>image.decode())])
+    Promise.all(assets.map(image=>image.decode()))
       .then(() => {
         if (disposed) return;
         render();
@@ -120,3 +100,4 @@ export default function SnowHero({lang}) {
     <canvas ref={brand} aria-hidden="true" />
   </section>;
 }
+

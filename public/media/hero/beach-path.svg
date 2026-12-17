@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -360 1520 680">
+  <!-- Open snowfield between the ski village and the coast. -->
+  <path fill="#eff3f7" d="M0-325Q235-209 492-282Q736-323 631-112Q573 39 734 140Q591 98 533 201L0 318Z"/>
+  <path fill="#dae3eb" d="M0-278Q201-241 365-170C579-86 526 15 656 77Q487 48 371 130L0 223Z"/>
+  <path fill="#c4cfdc" d="M0-81Q133-159 373-97L375 5Q140 89 0 40Z"/>
+  <!-- Snowbank around the igloo. Keep the path to the beach open on the left. -->
+  <defs>
+    <linearGradient id="snowShade" x2="0" y2="1">
+      <stop stop-color="#dce1e7"/><stop offset="1" stop-color="#b7c1d0"/>
+    </linearGradient>
+    <path id="bank" d="M1530-114C1484-129 1433-124 1406-98
+      C1389-104 1361-97 1339-75C1315-68 1310-100 1266-99
+      C1204-97 1160-59 1094-87
+      C1054-87 1026-84 1008-52C961-51 947-22 955-6
+      C914 9 919 45 961 51C951 78 1001 92 1064 84
+      C1112 78 1157 98 1217 97C1270 96 1283 130 1318 143
+      C1364 160 1396 148 1436 155C1485 164 1514 144 1530 126Z"/>
+  </defs>
+  <path fill="#edf0f4" d="M1530 68L963 32C890 56 952 102 1015 102
+    C1065 109 1137 126 1190 125C1269 123 1281 196 1402 188Q1496 194 1530 159Z"/>
+  <path fill="#d8dfe7" d="M1530 76H991C912 99 1084 88 1131 101
+    C1185 116 1224 97 1269 132C1327 177 1371 165 1411 168Q1498 182 1530 145Z"/>
+  <use href="#bank" fill="#fff"/>
+  <path fill="url(#snowShade)" d="M927 23Q936 44 979 38Q971 52 1008 53
+    C1048 53 1094 29 1141 46C1205 69 1267 26 1314 65
+    C1334 81 1345 112 1381 113C1444 114 1471 133 1524 85
+    L1524 131Q1494 164 1436 155C1396 148 1364 160 1318 143
+    C1283 130 1270 96 1217 97C1157 98 1112 78 1064 84
+    Q953 95 961 51Q931 48 927 23Z"/>
+  <path fill="#aab6c7" d="M961 51Q983 50 1000 61Q977 55 964 62Z
+    M1126 85C1184 85 1214 67 1258 87C1301 106 1304 143 1382 151
+    Q1308 156 1280 118C1246 83 1195 109 1126 85Z"/>
+  <path fill="#cbd3df" d="M1309-36Q1364-93 1400-80Q1426-107 1463-101
+    L1524-22C1464-33 1405-47 1363-28Q1336-17 1309-36Z"/>
+  <path fill="#abb8c8" d="M1331-40Q1376-75 1404-73L1449-50Q1386-64 1331-40Z"/>
+  <use href="#bank" fill="none" stroke="#080808" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Tapered creases and short ink marks like the adjacent pine banks. -->
+  <g fill="#0a0a0c">
+    <path d="M954-3Q976-13 999-8Q967-9 954 1ZM960 49Q975 51 990 49Q978 54 960 53Z
+      M1006-51Q1013-65 1036-64Q1016-62 1007-43Z"/>
+    <path d="M1278 40C1314 39 1323 90 1357 98C1317 95 1315 45 1278 40Z
+      M1000 56Q1024 57 1049 48Q1028 61 1000 56Z"/>
+    <path d="M943 14Q933 22 944 32Q939 23 943 14ZM946 24Q945 32 950 33Z
+      M990 69Q995 73 1001 70Q995 67 990 69ZM1005 69Q1007 73 1012 69Z
+      M1294 99Q1294 111 1303 114Z M1304 108Q1304 117 1310 119Z
+      M1483 121Q1490 122 1495 117Q1486 117 1483 121Z M1497 116L1502 112L1497 113Z"/>
+  </g>
+  <g fill="#c7cfd9">
+    <path d="M992-9Q1032-28 1101-23L1322-19C1356 14 1283 36 1194 29
+      Q1144 28 1103 37Q1067 42 1048 16Q969 13 992-9Z"/>
+    <path d="M1378 0Q1446-27 1522-23V31Q1475 42 1402 25Q1353 18 1378 0Z"/>
+    <ellipse cx="1416" cy="87" rx="33" ry="8"/>
+  </g>
+  <path fill="#e4eaf0" d="M0 124C90 187 156 126 254 216L252 282L0 318Z"/>
+  <g fill="none" stroke="#c1cfdd" stroke-width="14" stroke-linecap="round">
+    <path d="M757-338l4 12 M798-309l4 12 M785-263l4 11 M819-232l2 12 M799-198l-2 12 M825-158l-3 12 M788-129l-5 11 M802-87l-6 11 M759-66l-6 12 M765-21l-6 11 M727 0l-7 12 M734 48l-5 12 M697 74l-2 12 M726 112l-2 12 M702 153l5 11 M742 176l6 11 M735 223l7 10 M781 236l6 11 M772 281l6 11 M809 306l1 10"/>
+  </g>
+  <!-- Lantern and gallery, matched to the lighthouse on the island map. -->
+  <defs>
+    <linearGradient id="stone">
+      <stop stop-color="#dededc"/><stop offset=".2" stop-color="#9b9d97"/>
+      <stop offset=".46" stop-color="#afaead"/><stop offset=".47" stop-color="#bbc2b2"/>
+      <stop offset=".64" stop-color="#d8d6ca"/><stop offset="1" stop-color="#acb2a5"/>
+    </linearGradient>
+    <linearGradient id="red">
+      <stop stop-color="#d46760"/><stop offset=".35" stop-color="#dc7a72"/><stop offset="1" stop-color="#b82622"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#352b27"/><stop offset=".22" stop-color="#726053"/><stop offset=".66" stop-color="#a69987"/><stop offset="1" stop-color="#443530"/>
+    </linearGradient>
+    <radialGradient id="light"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff9b1"/><stop offset="1" stop-color="#dfaa41"/></radialGradient>
+  </defs>
+  <g stroke="#0c0c0c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#stone)" d="M239 3L242-76H483L495 3"/>
+    <path fill="url(#red)" d="M401 3Q415-20 413-58L481-63L487 3"/>
+    <path fill="#60665f" d="M254 17Q258-14 275-12Q296-12 295 23L284 36Z"/>
+    <ellipse cx="269" cy="20" rx="16" ry="31" fill="#e3e8e4"/>
+    <path fill="url(#metal)" d="M184-99Q216-57 241-45Q365-9 495-54L542-99Z"/>
+    <path fill="#4a4039" d="M215-76L247-50L249-72M312-60L316-36L329-59M449-61L447-41L462-70"/>
+    <ellipse cx="362" cy="-105" rx="185" ry="44" fill="#625b55"/>
+    <path fill="#362c27" d="M180-109Q195-78 362-74Q516-78 545-109L544-93Q524-59 361-59Q209-60 180-92Z"/>
+    <path fill="url(#metal)" d="M242-121L256-146L470-145L486-120Q463-93 359-92Q268-94 242-121Z"/>
+    <path fill="url(#light)" d="M259-214L467-214L474-127Q378-96 251-127Z"/>
+    <path fill="#fffce0" stroke="none" d="M264-197L311-207L270-142L261-145ZM334-198H358L318-125L305-128Z"/>
+    <path fill="none" stroke-width="9" d="M302-198L296-119M365-201V-114M431-203L436-120"/>
+    <path fill="#855f43" d="M237-217L368-296L489-217Q482-190 364-186Q251-189 237-217Z"/>
+    <path fill="#493d35" d="M237-217Q364-181 489-217V-201Q460-176 366-176Q266-177 237-201Z"/>
+    <path fill="#fff" d="M227-221Q219-234 268-245Q277-268 310-268L365-300L462-246Q497-240 504-219Q492-195 447-210Q394-201 374-207Q337-192 309-207Q256-195 227-221Z"/>
+    <path fill="#c6cfda" stroke="none" d="M237-224Q278-207 304-219Q345-210 384-220Q450-209 495-221Q489-201 448-214Q397-205 374-211Q339-197 310-212Q267-201 237-224Z"/>
+    <path fill="#41342c" d="M354-293L358-323H370L375-292Z"/>
+    <circle cx="364" cy="-324" r="10" fill="#e9a42c"/>
+    <path fill="none" stroke-width="7" d="M183-108V-146Q362-72 541-146V-108M217-133V-96M257-122V-86M306-113V-80M363-111V-76M416-113V-80M467-122V-86M509-134V-96"/>
+    <circle cx="183" cy="-146" r="10" fill="#ffc32e"/><circle cx="541" cy="-146" r="10" fill="#ffc32e"/>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -780 1520 1000">
+  <!-- The upper bend extends across the taller snowfield on portrait screens. -->
+  <g fill="none" stroke="#b5c2d3" stroke-width="12" stroke-linecap="round">
+    <path d="M691-758l5 10M724-732l4 10M719-699l5 11M754-673l4 11M744-640l3 10M770-612l1 10M750-581l-2 11M764-548l-5 11M732-529l-7 10M735-494l-8 11M698-478l-8 10M695-444l-8 10M660-428l-6 10M664-394l-4 10M640-371l-2 10M657-342l3 10"/>
+    <path d="M647-312l3 10M676-292l5 10M670-260l5 10M702-239l5 9M696-209l5 10M726-186l4 10M717-155l2 11M744-130l2 11M728-98v9M748-73l-1 11M725-45l-3 11M741-18l-3 11M714 6l-6 11M721 37l-7 9M690 52l-9 8M687 80l-11 7M654 90l-12 5M640 114l-11 6M609 120l-11 5"/>
+  </g>
+</svg>

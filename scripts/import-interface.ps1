@@ -54,12 +54,13 @@ try {
   $canvas.Save((Join-Path $output.FullName "island.png"),[Drawing.Imaging.ImageFormat]::Png)
 } finally { $graphics.Dispose(); $canvas.Dispose(); $image.Dispose() }
 
-foreach ($id in 101,438,481,5209) {
+Copy-Item "assets-master-media/media/clothing/photos/9250.png" (Join-Path $output.FullName "photo-9250.png")
+foreach ($id in 101,438,481,4046,5209) {
   Copy-Item "assets-master-media/media/clothing/paper/$id.png" (Join-Path $output.FullName "paper-$id.png")
 }
 
 # Artwork for portfolio windows.
-function Export-WindowSprites($path, $names) {
+function Export-WindowSprites($path, $names, $prefix="folio-") {
   $folder = Resolve-Path ("assets-master-media/media/interface/" + (Split-Path $path -Parent))
   $data = Get-Content "assets-master-media/media/interface/$path.json" -Raw | ConvertFrom-Json
   foreach ($page in $data.textures) {
@@ -71,12 +72,33 @@ function Export-WindowSprites($path, $names) {
         $r = $entry.frame
         if ($entry.rotated) { throw $entry.filename }
         $crop = $image.Clone([Drawing.Rectangle]::new($r.x,$r.y,$r.w,$r.h),[Drawing.Imaging.PixelFormat]::Format32bppArgb)
-        try { $crop.Save((Join-Path $output.FullName ("folio-"+$entry.filename+".png")),[Drawing.Imaging.ImageFormat]::Png) }
+        $filename = $entry.filename.Replace('/','-')
+        try { $crop.Save((Join-Path $output.FullName ($prefix+$filename+".png")),[Drawing.Imaging.ImageFormat]::Png) }
         finally { $crop.Dispose() }
       }
     } finally { $image.Dispose() }
   }
 }
 Export-WindowSprites "game/mailbook/mailbook" @("penguin")
-Export-WindowSprites "catalogs/clothing/clothingcatalog" @("page_left","page_right")
+Export-WindowSprites "catalogs/clothing/clothingcatalog" @(
+  "page_left","page_right","close_right","page_left-hover","page_right-hover",
+  "page/page0004","page/page0005"
+)
 
+Export-WindowSprites "windows/prompt/prompt" @("window","window-button","window-button-hover","window-button-active")
+Export-WindowSprites "game/main/main" @("tab-2","waddle","buddy/icon-player","buddy/item","buddy/item-hover")
+Export-WindowSprites "game/main/main" @(
+  "inventory/bg","inventory/scroll","inventory/sort-button","inventory/sort-button-hover",
+  "large-box","large-box-empty","blue-x","grey-arrow","tab","tab-arrow","card-coin",
+  "badge/member","badge/ribbon","badge/star","stamps-icon","epf-button","mail-icon"
+) "profile-"
+Export-WindowSprites "game/mailbook/mailbook" @("bg","send","close","close-hover","page_right","page_left") "mailbook-"
+Export-WindowSprites "game/mail/mail" @("bg","note","new/new0001") "mail-"
+
+# Keep the illustrated portrait from postcard 14 in the mail carrier's aspect ratio.
+$postcard = [Drawing.Bitmap]::new((Resolve-Path "assets-master-media/media/postcards/sprites/14.png").Path)
+try {
+  $portrait = $postcard.Clone([Drawing.Rectangle]::new(53,43,549,616),[Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  try { $portrait.Save((Join-Path $output.FullName "postcard-14.png"),[Drawing.Imaging.ImageFormat]::Png) }
+  finally { $portrait.Dispose() }
+} finally { $postcard.Dispose() }

@@ -42,6 +42,7 @@ export const CREATORS = [
     name: "anaxts9",
     handle: "@anaxts9",
     avatar: "assets/images/anaxts9/fotoperfilana.png",
+    postcard: "/media/ui/postcard-14.png",
     profile: "https://www.instagram.com/anaxts9/",
     projects: 9,
     comment: {
@@ -182,5 +183,6 @@ export const ALL_WORKS = CREATORS.flatMap((c) =>
     type: v.ratio === "16:9" ? "videos" : "shorts",
     creatorName: c.name,
     creatorAvatar: c.avatar,
+    creatorProfile: c.profile,
   }))
 );

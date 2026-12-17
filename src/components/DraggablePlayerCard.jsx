@@ -3,7 +3,7 @@ import { X, Hand, Music, Disc3, Store } from "lucide-react";
 import { CP_COLORS, CP_ITEMS } from "../engine/drawPenguin";
 import { sfx } from "../utils/sfx";
 
-const paper = { headphones:481, shades:101, beanie:438, clapper:5209 };
+const paper = { redHoodie:4046, headphones:481, shades:101, beanie:438, clapper:5209 };
 
 export function Portrait({ playerLook }) {
   const color = CP_COLORS.find(c => c.id === playerLook.colorId) ?? CP_COLORS[0];

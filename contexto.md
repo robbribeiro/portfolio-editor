@@ -4,6 +4,12 @@ Este documento resume tudo o que foi construído, decidido e o estado exato do r
 
 ---
 
+## Regra obrigatória de conteúdo
+
+Use elementos originais do jogo. Conteúdo gerado por IA, inclusive arte desenhada em código, só é permitido se for impossível recriar o resultado com elementos do jogo **e** o usuário aprovar previamente esse uso específico. Consulte `AGENTS.md`.
+
+O fundo de Destaques é o item original Rookie's Giveaway (9250), copiado de `assets-master-media/media/clothing/photos/9250.png` pelo script de importação da interface.
+
 ## 1. Visão Geral & Branches Git
 
 - **Repositório:** `https://github.com/robbribeiro/portfolio-editor.git`
@@ -196,3 +202,160 @@ Respostas recebidas em 15/12/2026. Estas decisões prevalecem sobre as sugestõe
 - A pedido de Robson, a marca manteve o desenho e diminuiu. ROB ocupa aproximadamente 26% da largura no desktop. No celular a proporção é maior para legibilidade.
 - Header fixo transparente desde o início, botões azuis e mapa original para entrar na ilha. Só Projetos recebeu o novo cenário. Estádio, torre com hora local, bandeiras e fortes do pacote local, com o forte vermelho deslocado para liberar espaço. Regenerar via scripts/import-forts.ps1. A transição usa neve com contorno em public/media/hero/drift.svg.
 - Build e 28 trajetos aprovados. Chrome em 1440, 844, 390 e 320 px, navegação para Projetos e troca de idioma. Prévias topo, neve e forte em estudos/hero. Aguardar avaliação antes de aplicar outros cenários. Sem publicação.
+
+## 18. Caminho entre o Ancoradouro e o Forte Nevado
+
+- A faixa reta foi substituída pelo recorte middle da Floresta nas laterais e por uma trilha de pegadas em CSS que aparece ao rolar. Com movimento reduzido ou sem suporte à animação por rolagem, a trilha fica estática.
+- scripts/import-forts.ps1 gera middle.png e suaviza o céu do Forte antes de desenhar a torre. Validado no Chrome em 320, 390, 844 e 1440 px. Build e 28 trajetos aprovados. Sem publicação.
+
+## 19. Acabamento da torre
+
+- O sprite tower0001 já vem com o telhado truncado. A camada vetorial public/media/hero/roof-snow.svg cobre a borda e ultrapassa o limite do cenário. O posicionamento segue a largura da arte de 1520 px. Preservar a área visível acima de Projetos.
+- Prévia local em 320, 390, 844 e 1440 px. Sem publicação.
+
+## 20. Nova assinatura do ROB
+
+- Robson pediu a estética de image(8).webp. Entre os 13 arquivos de fonte do pacote não foi identificada correspondência exata. A marca agora usa letras vetoriais próprias em src/components/drawSignature.js, em português e inglês. A fonte Burbank continua na interface.
+- SnowHero.jsx preserva escala, paisagem e navegação. Prévias marca-pt e marca-en em estudos/hero, larguras 320, 390, 844 e 1440. Build aprovado. Sem publicação.
+
+## 21. Projeto em destaque
+
+- Painel centralizado azul-marinho translúcido com desfoque local. Perfil e título próximos ao player. Em retrato estreito, o perfil fica acima do vídeo. Ajustado o enquadramento do Forte e antecipado o destaque. Depoimento preservado.
+- Build e prévias em 320, 390, 844, 1440 e 1920 px. Reprodução e carrossel conferidos no Chrome a 390 e 1440 px. Sem publicação.
+
+## 22. Moldura do projeto em destaque
+
+- Somente o destaque passou a usar o sprite window do atlas windows/prompt, exportado por scripts/import-interface.ps1 em public/media/ui/folio-window.png. Moldura em nove partes, player com relevo e botão original. O painel permanece incorporado à página.
+- Conferidos PT e EN em cinco larguras. Reprodução e carrossel testados em 390 e 1440 px no Chrome. Sem publicação.
+
+## 23. Janela de destaques
+
+- Referência image(10).webp. Barra com CCFaceFront Bold Italic, controles de tela cheia quando disponível e recolher/reabrir, menu de quatro projetos, perfil e acesso ao carrossel. A lista usa FEATURED_ID e os três primeiros dos demais trabalhos. O carrossel permanece completo com os outros oito vídeos.
+- Janela embutida no fluxo da página. Player reutilizado, seleção separada do carrossel. Testados no Chrome cinco tamanhos, troca de seleção, tela cheia e fechamento/reabertura, reprodução em 390 e 1440 px. Prévias em estudos/hero/painel-*.png. Sem publicação.
+
+## 24. Destaque único
+
+- A pedido de Robson, a seção 24 substitui a 23. Um único vídeo definido por FEATURED_ID à esquerda, título à direita e perfil abaixo. Cabeçalho Projeto em destaque com aba tab-2 do atlas main, exportada por scripts/import-interface.ps1. X decorativo sem ação ou foco. Removidos o zoom do painel e a lista interna. Mantidos os controles nativos do vídeo e o carrossel separado.
+- Build aprovado. Prévias unico-*.png em cinco larguras. Reprodução e carrossel testados no Chrome em 390 e 1440 px. Sem publicação.
+
+## 25. Retorno ao painel Destaques
+
+- A referência image(20261215-081939).webp substitui a etapa 24. Voltaram a lista com quatro vídeos e o player à direita, em painel mais horizontal. Zoom e X apenas decorativos. Build, troca de seleção, reprodução e carrossel verificados. Sem publicação.
+
+## 26. Perfil e acabamento do painel
+
+- Ícones decorativos com sprites de hover e pressão, sem ação. Player sem título ou link inferior apenas no destaque, moldura reduzida. O perfil do criador usa a moldura do antigo botão Mais projetos e abre creatorProfile em nova aba. Abaixo do player em telas estreitas. Carrossel mantido.
+- Build e cinco larguras no Chrome, troca de vídeo, estados dos ícones e destino do perfil conferidos. Reprodução verificada a 390 e 1440 px. Sem publicação.
+
+## 27. Proporções de Destaques
+
+- Restaurada a largura do painel retangular da etapa 25 e ampliado o vídeo com a moldura fina. Botão de perfil ajustado ao conteúdo. Mantidas as alterações da etapa 26. Em 1440 × 900, painel 745 × 584 e perfil 156 × 47. Build aprovado e cinco larguras conferidas. Sem publicação.
+
+## 28. Espaço branco e botão do criador
+
+- Restaurada a divisão das colunas da referência e a largura do botão Mais projetos para o perfil. Mantido o tamanho do vídeo da etapa 27, confirmado em seis resoluções. Em 1440 × 900, vídeo de 247 × 439 e botão de 253 × 47. Reprodução conferida no Chrome em 390 e 1440 px. Sem publicação.
+
+## 29. Acabamento da janela de destaques
+
+- Referência Settings de 05:44. Título SVG com fonte local CCFaceFront Bold Italic, contorno arredondado e moldura externa reforçada. Perfil com avatar à esquerda, texto centralizado no restante do botão e relevo em CSS.
+- Tamanho do player e do painel claro preservados nas seis resoluções medidas. Build aprovado e reprodução conferida em 390 e 1440 px. Sem publicação.
+
+## 30. Câmera e perfil
+
+- Câmera vetorial desenhada a partir da referência em public/media/ui/show-camera.svg. Botão circular decorativo ao lado do zoom, com os mesmos estados visuais e sem ação. Foto do criador com borda branca de 2 px. Build e seis resoluções verificados, sem alteração nas dimensões do player ou do botão.
+
+## 31. Cenário de Mais projetos
+
+- Removida a máscara de fade do Forte. A ligação com o carrossel usa uma encosta vetorial própria (reel-bank.svg), pinheiros e neve do Dojo e da Mina, rochas da Prainha e a vegetação da Floresta. Extração em scripts/import-reel.ps1, com reaproveitamento de middle.png.
+- Build e testes de rotas aprovados. Capturas em seis larguras de 320 a 1920 px, sem transbordamento horizontal. Avanço e retorno do carrossel testados em 390 e 1440 px.
+
+## 32. Castelo inferior do Forte
+
+- O importador do Forte exporta red-fort.png em separado com bandeira, muralhas, sombra e bolas de neve. A área do destaque reserva a altura da cena e espaço para o castelo. A encosta acompanha a base do cenário original. Em celulares na vertical, o castelo e a vegetação ficam abaixo do painel.
+- Capturas castelo-* em seis larguras, de 320 a 1920 px.
+
+## 33. Caminho para a Estação de Esqui
+
+- A seção Mais projetos usa a sala village, recomposta com scripts/import-village.ps1 a partir dos atlas locais e das coordenadas de Village.js. O arquivo public/media/hero/village-path.svg liga o Forte à pista, com pegadas e pinheiros laterais. Os vídeos começam na clareira. No celular, o carrossel vem abaixo da arte para manter a vila visível.
+- Capturas vila-* em seis larguras. Avanço, retorno e reprodução no carrossel conferidos em 390, 768 e 1440 px.
+
+## 34. Continuidade da neve entre Forte e Estação de Esqui
+
+- O importador da vila recorta o céu e o horizonte da camada de fundo antes de compor os elementos do jogo. O recorte transparente deixa passar a trilha central de village-path.svg até a cabine Tours. A cabana e o teleférico delimitam o caminho. A distância entre as cenas foi reduzida.
+- Capturas trilha-* em seis larguras. Build e rotas passaram, assim como navegação e reprodução no carrossel a 390, 768 e 1440 px.
+
+## 35. Cabos do teleférico
+
+- O importador da vila deixa livres as extremidades superiores dos cabos. O SVG lift-cables.svg prolonga as duas linhas até a borda esquerda, passando à frente dos pinheiros na mesma escala da vila.
+- Capturas teleferico-* em seis larguras. Build, rotas e testes de navegação e reprodução no carrossel aprovados.
+
+## 36. Praia do Farol em Quem já editou comigo
+
+- Cenário beach recomposto em scripts/import-beach.ps1 a partir do atlas da sala. O topo do farol, a trilha de neve e a pequena estação no morro estão em public/media/hero/beach-path.svg. A passagem fica aberta entre o farol e a colina, sem faixa de céu. As cadeiras foram reduzidas e deslocadas para liberar o centro do cenário.
+- Conferidas sete larguras entre 320 e 1920 px e as âncoras de clientes e contato. Capturas praia-* em estudos/hero. Build e testes de rotas aprovados.
+
+## 37. Iceberg em Contato e transição de água da Praia
+
+- Cenário berg recomposto em scripts/import-berg.ps1 a partir do atlas local assets-master-media/media/rooms/berg (bg + aqua0001 nas coordenadas de Berg.js), removendo o céu/horizonte superior e preservando o pico nevado e o Aqua Grabber em public/media/hero/berg.png.
+- Removido o banco de neve inferior da Praia (.beach-shore::after) e adicionada a transição contínua de água em public/media/hero/berg-sea.svg + máscaras suaves na base de beach.png e berg.png, ligando o mar da Praia diretamente ao Iceberg.
+- Cartão de contato (.postcard) centralizado no meio da superfície branca do Iceberg em GuidedPortfolio.jsx e GuidedPortfolio.css. Verificado no Chrome em 1440 × 900 e 390 × 844 (0 erros de console, 0 overflow horizontal). Build e 28 testes de rotas aprovados.
+
+## 38. Centro em Mais projetos
+
+- A seção guiada usa o Centro no lugar da Estação de Esqui. O script scripts/import-town.ps1 monta public/media/hero/town.png com o atlas local da sala town e as posições de Town.js. O recorte de 1044 × 960 mantém os telhados e abre o céu para a neve do Forte.
+- Em GuidedPortfolio.css, .town-square combina town-snow.svg atrás das fachadas e town-path.svg na saída da praça. O caminho segue até o farol. O iglu e o puffle preto ficam ao lado da trilha, sem a antiga miniatura da montanha.
+- Capturas centro-* em estudos/hero, de 320 a 1920 px. Carrossel e passagem para Clientes verificados em 390, 768 e 1440 px. O teste de reprodução usou a cópia local do MP4 porque a mídia remota não iniciou durante a verificação.
+
+## 39. Centro na escala original e ambientação da encosta
+
+- scripts/import-town.ps1 recompõe a sala inteira de 1520 × 960, com as duas placas e os pinheiros do primeiro plano. A faixa adicional de 220 unidades acima da sala recebe os objetos da transição. O importador remove o azul do céu e trata o brilho ciano do N e do B do letreiro separadamente.
+- A transição usa o poste da Praça, cerca, rochas, pinheiros, trenó e bolas de neve dos arquivos locais do jogo. As sombras e as pegadas em town-snow.svg acompanham esse enquadramento.
+- Capturas praca-* em oito larguras. Build, rotas e teste de carrossel com MP4 local em 390, 768 e 1440 px passaram.
+
+## 40. Catálogo de Mais projetos
+
+- O livro aberto substitui o carrossel na seção guiada, sobre as fachadas do Centro. ProjectCatalog.jsx reaproveita VideoCard e exibe quatro trabalhos por abertura ou dois em telas compactas. As etiquetas levam às publicações e os avatares aos perfis.
+- Os fundos ilustrados, o X e as pontas das folhas vêm do catálogo de roupas local, exportados por scripts/import-interface.ps1. Os arquivos catalog-paper.svg e catalog-tag.svg adaptam o cabeçalho, a dobra e as etiquetas ao portfólio.
+- Capturas catalogo-* em estudos/hero. Em oito tamanhos de tela foram conferidos os oito vídeos, avanço e retorno, fechamento e reabertura, troca de idioma, reprodução do primeiro vídeo com MP4 local e navegação para Clientes. Build e rotas aprovados.
+
+## 41. Quem já editou comigo
+
+- O painel de Clientes fica no caminho entre o Centro e a Praia. O atalho “O que dizem os clientes” saiu do catálogo. O menu e o link direto #clientes levam ao painel.
+- A moldura waddle e a estrela buddy/icon-player vêm do atlas game/main/main, exportadas por scripts/import-interface.ps1. O depoimento aparece em um balão acima da foto. A linha do perfil usa o botão window-button e abre o canal.
+- Capturas clientes-* em estudos/hero. Navegação, posição do painel e troca de idioma conferidas em nove tamanhos de tela. Build e rotas aprovados.
+
+## 42. Caminho do Centro ao Cove
+
+- O cenário da seção Clientes agora é o Cove. O script scripts/import-cove.ps1 recompõe a sala em 1520 × 960 usando as posições de Cove.js e recorta o céu atrás da escada. A placa e o pinheiro vêm da Floresta.
+- As pegadas em town-path.svg continuam em cove-trail.svg até o primeiro degrau. O painel começa abaixo da escada, e cove-tide.svg prolonga a margem sobre a água em direção ao Iceberg.
+- O catálogo fechado ocupa só a altura do Centro para não abrir uma faixa vazia no celular. Testados fechamento, reabertura, navegação e alinhamento da transição em nove tamanhos de tela. Build e rotas aprovados. Capturas centro-cove-* e cove-* em estudos/hero.
+
+## 43. Panfleto de Clientes no Cove
+
+- ClientFlyer.jsx e ClientFlyer.css usam a referência fornecida em public/media/ui/cove-flyer.webp. As faixas de cabeçalho, bambu e surfe permitem variar a altura do depoimento sem esticar o título. O X faz parte da ilustração.
+- O painel começa a 7vw do topo do Cove no desktop. O perfil usa a estrela e a faixa da lista de jogadores, com o nome, o total de projetos e o link do canal. No celular em retrato, o perfil fica acima do depoimento. Em telas baixas, o texto aparece primeiro e a ilustração continua abaixo.
+- Verificados link direto, perfil, navegação, português e inglês em 12 tamanhos de tela. Build e rotas aprovados. Capturas panfleto-* em estudos/hero.
+
+## 44. Panfleto vetorial
+
+- ClientFlyer.jsx desenha o papel, o cabeçalho, os bambus e a praia em SVG. SurfBreak.jsx redesenha a ilustração de surfe da referência. A tela não depende mais de ampliar cove-flyer.webp.
+- A foto original e a estrela acompanham o balão de fala. O perfil inteiro continua clicável. No celular em retrato, o perfil fica acima da mensagem.
+- Build e testes de layout, navegação e perfil em 12 tamanhos e dois idiomas aprovados. Capturas clientes-vetor-* em estudos/hero.
+
+## 45. Postais dos clientes
+
+- ClientMail.jsx e ClientMail.css substituem o panfleto no Cove. A arte vem dos atlas mail e mailbook pelo scripts/import-interface.ps1.
+- Cada entrada de CREATORS aparece em uma carta. O X fecha o álbum, o bilhete reabre a carta atual e as dobras permitem mudar de página quando houver outras cartas.
+- Conferidos perfil, abertura e fechamento em nove tamanhos de tela em português e inglês. Build e rotas aprovados. Capturas em estudos/hero/cartas-1440.png e cartas-390.png.
+
+## 46. Entrada do Forte Nevado
+
+- A trilha sai do hero e passa sob o arco de neve até o estádio. O script scripts/import-forts.ps1 recorta o céu e monta forts-gate.png com as peças originais. Os arquivos forts-path.svg e forts-trail.svg desenham o terreno e as pegadas no mesmo sistema de coordenadas.
+- A passagem se ajusta em retrato. As pegadas aparecem com a rolagem ou ficam visíveis com movimento reduzido. As posições da marca e do painel de destaques no desktop foram preservadas.
+- Conferidos oito tamanhos de tela, o link Projetos, a compilação e as rotas. Capturas em estudos/hero/entrada-forte-1851.png e estudos/hero/entrada-forte-390.png.
+
+## 47. Inventário de destaques
+
+- HighlightInventory.jsx e HighlightInventory.css reproduzem o perfil e a grade de itens no Forte Nevado. O retrato usa o mesmo componente Portrait do modo livre e scripts/import-interface.ps1 extrai as peças do perfil do atlas game/main/main.
+- A busca filtra os quatro destaques por título ou @. Cada miniatura abre o vídeo com som. Fechar pelo X do player, Escape ou clique fora mantém a busca. O X do perfil e as setas são decorativos.
+- Em celular na vertical, a grade fica abaixo do pinguim. O link #projetos abre direto no inventário. Conferidos os quatro vídeos no Chrome, o layout em 12 tamanhos, os dois idiomas, a compilação e as rotas. Capturas em estudos/hero/inventario-1650.png e estudos/hero/inventario-390.png.
