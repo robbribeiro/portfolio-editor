@@ -3,12 +3,11 @@ import GuidedPortfolio from "./components/GuidedPortfolio";
 import ModePicker from "./components/ModePicker";
 import IslandReader from "./components/IslandReader";
 import {
-  ProjectsOverlay,
   ClientsOverlay,
   ContactOverlay,
   MapOverlay,
 } from "./components/RoomOverlays";
-import { I18N } from "./data/portfolio";
+import { CREATORS, I18N } from "./data/portfolio";
 import { sfx } from "./utils/sfx";
 
 const GameStage = lazy(() => import("./components/GameStage"));
@@ -56,6 +55,7 @@ export default function App() {
   }, [explore]);
   const [roomState, setRoomState] = useState({ scene: "plaza", prev: null });
   const [overlay, setOverlay] = useState(null);
+  const [videoActive, setVideoActive] = useState(false);
   const [lang, setLang] = useState(() => {
     const b = (navigator.language || "pt").toLowerCase();
     return b.startsWith("pt") ? "pt" : "en";
@@ -80,6 +80,7 @@ export default function App() {
     setOverlay(openOverlayAfter);
   }, []);
 
+  const creator = overlay?.creatorId && CREATORS.find(c => c.id === overlay.creatorId);
   if (mode === "choose") return <ModePicker lang={lang} setLang={setLang} onChoose={changeMode}/>;
   if (!explore) return <GuidedPortfolio highlightState={highlightState} reelPosition={reelPosition} lang={lang} t={t} setLang={setLang} onExplore={() => changeMode(true)} />;
 
@@ -95,16 +96,19 @@ export default function App() {
         onChangeScene={handleChangeScene}
         onOpenOverlay={setOverlay}
         hasOverlay={!!overlay}
+        videoActive={videoActive}
         lang={lang}
         onLangChange={setLang}
         sfxEnabled={sfxEnabled}
         onToggleSfx={handleToggleSfx}
         t={t}
       >
-        {(overlay === "mail" || overlay === "books") &&
-          <IslandReader key={overlay} type={overlay} lang={lang} t={t} onClose={() => setOverlay(null)} />}
-        {overlay === "projects" && <ProjectsOverlay lang={lang} t={t} onClose={() => setOverlay(null)} />}
-        {overlay === "clients" && <ClientsOverlay onProjects={() => handleChangeScene("dance-club", "projects")} lang={lang} t={t} onClose={() => setOverlay(null)} />}
+        {creator && <IslandReader type="creator" creator={creator} lang={lang} t={t}
+          onVideoChange={setVideoActive} onClose={() => setOverlay(null)} />}
+        {(overlay === "mail" || overlay === "books" || overlay === "rob") &&
+          <IslandReader key={overlay} type={overlay} lang={lang} t={t}
+            onVideoChange={setVideoActive} onClose={() => setOverlay(null)} />}
+        {overlay === "clients" && <ClientsOverlay onProjects={() => setOverlay("books")} lang={lang} t={t} onClose={() => setOverlay(null)} />}
         {overlay === "contact" && (
           <ContactOverlay lang={lang} t={t} onClose={() => setOverlay(null)} />
         )}

@@ -40,6 +40,7 @@ export const CREATORS = [
   {
     id: "anaxts9",
     name: "anaxts9",
+    outfit: { color: "#ff3399", body: 224, head: 657, background: 986 },
     handle: "@anaxts9",
     avatar: "assets/images/anaxts9/fotoperfilana.png",
     postcard: "/media/ui/postcard-14.png",
@@ -181,6 +182,7 @@ export const ALL_WORKS = CREATORS.flatMap((c) =>
   (c.videos || []).map((v) => ({
     ...v,
     type: v.ratio === "16:9" ? "videos" : "shorts",
+    creatorId: c.id,
     creatorName: c.name,
     creatorAvatar: c.avatar,
     creatorProfile: c.profile,

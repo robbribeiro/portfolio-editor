@@ -8,9 +8,9 @@ const labels = {
 };
 const art = name => "/media/ui/" + name + ".png";
 
-function DockButton({ label, icon, active, onClick, children, submit = false }) {
+function DockButton({ label, icon, active, onClick, children }) {
   return (
-    <button className="dock-key" type={submit ? "submit" : "button"} aria-label={label}
+    <button className="dock-key" type="button" aria-label={label}
       title={label} aria-pressed={active} onClick={onClick}>
       {icon ? <img src={art(icon)} alt="" draggable={false} /> : children}
     </button>
@@ -19,11 +19,10 @@ function DockButton({ label, icon, active, onClick, children, submit = false }) 
 
 export default function GameDock({
   lang, t, scene, menu, setMenu, sendEmote, triggerAction, snowballMode, setSnowballMode,
-  chatInputRef, handleChatSubmit, chatText, setChatText, playerCardOpen, setPlayerCardOpen,
+  playerCardOpen, setPlayerCardOpen,
   onChangeScene, onLangChange, sfxEnabled, onToggleSfx, onOpenOverlay,
 }) {
   const pt = lang === "pt";
-  const chat = pt ? "Digite para falar..." : "Type to chat...";
   function select(next = null) {
     setMenu(next === menu ? null : next);
     setSnowballMode(false);
@@ -34,10 +33,6 @@ export default function GameDock({
   }
   return (
     <div className="game-dock">
-      <DockButton icon="chat-icon" label={chat} onClick={() => {
-        select();
-        chatInputRef.current.focus();
-      }} />
       <div className="dock-group">
         <DockButton icon="emote-icon" label="Emotes (E)" active={menu === "emotes"}
           onClick={() => select("emotes")} />
@@ -79,11 +74,7 @@ export default function GameDock({
           setMenu(null);
           setSnowballMode(v => !v);
         }} />
-      <form onSubmit={handleChatSubmit} className="dock-chat">
-        <input ref={chatInputRef} value={chatText} maxLength={48} aria-label={chat} placeholder={chat}
-          onFocus={() => setMenu(null)} onChange={e => setChatText(e.target.value)} />
-        <DockButton submit icon="chat-icon" label={pt ? "Enviar" : "Send"} />
-      </form>
+      <div className="dock-space" aria-hidden="true" />
       <DockButton icon="badge-member" label={pt ? "Meu pinguim" : "My penguin"} active={playerCardOpen}
         onClick={() => { select(); setPlayerCardOpen(v => !v); }} />
       <DockButton icon="igloo-icon" label={scene === "plaza" ? t.mapBtn : t.backToPlaza}

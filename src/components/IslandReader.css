@@ -21,6 +21,7 @@
   background:transparent;
 }
 .reader-mail { width:min(89vw,122dvh,1140px); left:2%; }
+.reader-creator,.reader-rob { width:100%; }
 .reader-books { width:min(96vw,133dvh,1180px); }
 .reader-books .catalog-book { --fold-pixel:calc(39cqw / 600); }
 /* Leave room for the full width of the unfolded corner. */
@@ -37,6 +38,18 @@
 .reader-books [data-cover] .page-corner {
   right:4.1%;
   bottom:5.2%;
+}
+/* Shorts artwork is 600 × 813. Align the folds with the front sheet,
+   accounting for the transparent padding in the original sprites. */
+.reader-books [data-book="shorts"] .cover-close {
+  top:calc(100% * 4 / 813);
+  right:calc(100% * 25 / 600);
+}
+.reader-books [data-cover="shorts"] .page-corner {
+  right:calc(100% * 25 / 600);
+  bottom:calc(100% * 35 / 813);
+  transform-origin:bottom right;
+  transform:skewY(2.3deg);
 }
 .reader-books [data-cover]:is(:focus-visible,:active) .page-corner img:first-child { display:none; }
 .reader-books [data-cover]:is(:focus-visible,:active) .page-corner img:last-child { display:block; }

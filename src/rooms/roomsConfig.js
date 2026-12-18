@@ -5,6 +5,7 @@ export const VIRTUAL_H = 960;
 
 const rob = {
   name: "ROB",
+  onClickOverlay: "rob",
   colorId: "black",
   dir: "S",
   items: ["reindeer"],
@@ -13,7 +14,7 @@ const rob = {
 const anaxts9 = {
   name: "anaxts9",
   colorId: "pink",
-  onClickOverlay: "clients",
+  onClickOverlay: { creatorId: "anaxts9" },
 };
 
 export const ROOMS = {
@@ -40,8 +41,8 @@ export const ROOMS = {
       {
         id: "door-club",
         targetRoom: "dance-club",
-        labelPt: "Entrar no Dance Club (Projetos)",
-        labelEn: "Enter Dance Club (Projects)",
+        labelPt: "Entrar no Dance Club",
+        labelEn: "Enter Dance Club",
         hitBox: { x: 645, y: 229, w: 244, h: 242 },
         walkTarget: { x: 693, y: 435 },
       },
@@ -86,19 +87,10 @@ export const ROOMS = {
         walkTarget: { x: 210, y: 550 },
       },
     ],
-    interactables: [
-      {
-        id: "dj-booth",
-        labelPt: "Mesa de Edição / Projetos",
-        labelEn: "DJ Deck / Video Projects",
-        hitBox: { x: 430, y: 164, w: 455, h: 207 },
-        walkTarget: { x: 650, y: 415 },
-        overlay: "projects",
-      },
-    ],
+    interactables: [],
     npcs: [
       // The mixer draws at depth 340. Keep the DJ and his feet behind it.
-      { ...rob, id: "rob-dj", x: 657, y: 310, hideName: true, hitBottom: 310 },
+      { ...rob, id: "rob-dj", x: 657, y: 310, state: "dance", items: ["4145"], hideName: true, hitBottom: 310 },
       { ...anaxts9, id: "anaxts9-dance", x: 842, y: 668, state: "dance" },
     ],
   },
@@ -132,7 +124,7 @@ export const ROOMS = {
       },
     ],
     npcs: [
-      { ...rob, id: "rob-cafe", x: 370, y: 647 },
+      { ...rob, id: "rob-cafe", x: 206, y: 511, state: "sit", dir: "SE", items: ["4145"] },
       {
         ...anaxts9,
         id: "anaxts9-cafe",
@@ -140,8 +132,8 @@ export const ROOMS = {
         y: 565,
         dir: "SW",
         state: "sit",
-        bubblePt: "clica em mim pra ver o feedback!",
-        bubbleEn: "click me to read my feedback!",
+        bubblePt: "clica em mim pra ver meus vídeos!",
+        bubbleEn: "click me to watch my videos!",
       },
     ],
   },
@@ -174,8 +166,8 @@ export const ROOMS = {
       },
     ],
     npcs: [
-      { ...rob, id: "rob-loja", x: 544, y: 635 },
-      { ...anaxts9, id: "anaxts9-loja", x: 850, y: 666, dir: "SW" },
+      { ...rob, id: "rob-loja", x: 764, y: 399, state: "sit", dir: "SE", items: ["4145"] },
+      { ...anaxts9, id: "anaxts9-loja", x: 933, y: 399, state: "sit", dir: "SW" },
     ],
   },
 };

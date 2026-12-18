@@ -5,7 +5,7 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 $source = Resolve-Path "assets-master-media/media/interface/game/main"
 $output = New-Item -ItemType Directory -Force public/media/ui
 $atlas = Get-Content "$source/main.json" -Raw | ConvertFrom-Json
-$names = "paperdoll/body paperdoll/paperdoll card-bg-player card-photo grey-button grey-x dock chat-box blue-button blue-button-hover blue-button-active action-icon snowball-icon emote-icon chat-icon badge-member igloo-icon map-button map-button-hover mail-button mail-button-hover news-button news-button-hover actions sit dance wave emotes balloon balloon-emote crosshair small-box-hover large-box-hover".Split(" ")
+$names = "paperdoll/body paperdoll/paperdoll card-bg-player card-photo grey-button grey-x dock chat-box blue-button blue-button-hover blue-button-active action-icon snowball-icon emote-icon chat-icon badge-member igloo-icon map-button map-button-hover mail-button mail-button-hover news-button news-button-hover actions sit dance wave emotes balloon balloon-text balloon-emote crosshair small-box-hover large-box-hover".Split(" ")
 $names += "emotes/19"
 foreach ($id in 1,2,13,3,4,18,5,6,29,7,8,24,9,10,26,11,28,17,30,12,16) {
   $names += "emotes/$id","emotes/$id-small"

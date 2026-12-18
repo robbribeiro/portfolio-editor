@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { X, VolumeX, Play, ChevronLeft, ChevronRight, Mail, MessageCircle, ArrowUpRight, Copy } from "lucide-react";
-import { ALL_WORKS, CONTACT, CREATORS, linkLabel, mediaSrc, ytEmbed, ytId } from "../data/portfolio";
+import { X, VolumeX, Play, Mail, MessageCircle, ArrowUpRight, Copy } from "lucide-react";
+import { CONTACT, CREATORS, linkLabel, mediaSrc, ytEmbed, ytId } from "../data/portfolio";
 import "./PortfolioWindows.css";
-import { sfx } from "../utils/sfx";
 
 export function DiscordIcon() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d={DISCORD_PATH}/></svg>;
@@ -211,61 +210,6 @@ export function VideoCard({ item, active, onPlay, t, lang, playerOnly = false, s
   );
 }
 
-function pageSize() {
-  return innerWidth < 550 ? 1 : innerWidth < 800 ? 2 : 3;
-}
-export function ProjectsOverlay({ t, lang, onClose }) {
-  const [size, setSize] = useState(pageSize);
-  const [index, setIndex] = useState(0);
-  const [active, setActive] = useState(null);
-  const [filter, setFilter] = useState("todos");
-  const pt = lang === "pt";
-  const works = ALL_WORKS.filter(w => filter === "todos" || w.type === filter);
-  const page = Math.floor(index / size);
-  const pages = Math.ceil(works.length / size);
-  useEffect(() => {
-    if (active == null) return;
-    sfx.setVideoActive(true);
-    return () => sfx.setVideoActive(false);
-  }, [active]);
-  useEffect(() => {
-    const resize = () => setSize(pageSize());
-    window.addEventListener("resize",resize);
-    return () => window.removeEventListener("resize",resize);
-  },[]);
-  function move(next) {
-    setIndex(next * size);
-    setActive(null);
-  }
-  function turnPage(event) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("video, iframe")) return;
-    const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-    if (!delta || page + delta < 0 || page + delta >= pages) return;
-    event.preventDefault();
-    if (event.target.closest(".work-grid")) event.currentTarget.querySelector(".folio-close").focus();
-    move(page + delta);
-  }
-  return (
-    <Window type="catalog" onKeyDown={turnPage} lang={lang} title={t.projectsTitle} onClose={onClose}>
-      <header><strong>DANCE CLUB</strong><h2>{t.projectsTitle}</h2>
-        <span>{works.length} {t.projectPlural}</span></header>
-      {ALL_WORKS.some(w=>w.type==="videos") && <nav>
-        {["todos","videos","shorts"].map((key,i)=><button key={key} aria-pressed={filter===key}
-          onClick={()=>{ setFilter(key); move(0); }}>{[t.tabAll,t.tabVideos,t.tabShorts][i]}</button>)}
-      </nav>}
-      <div className="work-grid">
-        {works.slice(page*size,(page+1)*size).map(item=>
-          <VideoCard key={item.id} item={item} active={active===item.id} t={t} lang={lang}
-            onPlay={id=>{setActive(id); setIndex(works.findIndex(w=>w.id===id));}} />)}
-      </div>
-      <div className="turn">
-        <button disabled={!page} onClick={()=>move(page-1)} aria-label={pt?"Anterior":"Previous"}><ChevronLeft /></button>
-        <div><span aria-live="polite">{page+1} / {pages}</span><p>{size===1 ? (pt?"Toque para assistir":"Tap to watch") : t.projectsSub}</p></div>
-        <button disabled={page+1>=pages} onClick={()=>move(page+1)} aria-label={pt?"Próxima":"Next"}><ChevronRight /></button>
-      </div>
-    </Window>
-  );
-}
 export function ClientsOverlay({ lang, t, onClose, onProjects }) {
   const pt = lang === "pt";
   return (
@@ -342,7 +286,7 @@ export function MapOverlay({ scene, lang, t, onJump, onClose }) {
     return () => modal.close();
   }, []);
   const rooms = ["plaza","cafe","dance-club","loja"];
-  const label = id => id === "plaza" ? t.plazaName : t.buildings[id].sub;
+  const label = id => id === "plaza" ? t.plazaName : id === "dance-club" ? (lang === "pt" ? "Balada" : "Dance Club") : t.buildings[id].sub;
   const jump = id => {
     if (scene !== id) onJump(id);
     onClose();

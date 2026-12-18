@@ -10,13 +10,15 @@ Use elementos originais do jogo. Conteúdo gerado por IA, inclusive arte desenha
 
 O fundo de Destaques é o item original Rookie's Giveaway (9250), copiado de `assets-master-media/media/clothing/photos/9250.png` pelo script de importação da interface.
 
-## Ponto de retomada — 17/12/2026
+## Ponto de retomada — 18/12/2026
 
-**O portfólio funciona localmente nos dois modos. A versão de trabalho ainda não foi publicada.** Este resumo prevalece sobre as decisões antigas. As seções numeradas registram a evolução do projeto. A seção 63 reúne os testes e as pendências da Vercel.
+**Leia primeiro as seções 70 a 74.** Este resumo e essas seções prevalecem sobre o histórico anterior. O trabalho atual é terminar o modo **Interativo**. A última entrega removeu a digitação e ajustou as falas dos personagens. A próxima funcionalidade ainda será definida pelo usuário. Manter o modo Guiado funcionando e deixar a otimização dos vídeos para depois.
+
+**Estado local.** Pasta `D:\edição\portfolio`, branch `club-penguin`, último commit observado `ce8a25e`. Há mudanças locais sem commit, inclusive um sprite novo. Conferir `git status --short` antes de editar. Preservar essas mudanças. Não houve publicação nesta etapa. A seção 63 é uma verificação anterior da Vercel, com tamanhos e contagens históricos. Há uma pendência no teste de áudio descrita na seção 74.
 
 ### Como está o site
 
-- **Entrada e idiomas.** `src/App.jsx` inicia o modo guiado em português para navegadores em português e em inglês nos demais. O visitante pode trocar o idioma. O mapa no topo e o botão no rodapé abrem o modo livre. Ao voltar, o site recupera a rolagem, a posição nos catálogos e o estado do cartão na sessão.
+- **Entrada e idiomas.** A raiz abre o seletor de dois pinguins em `ModePicker.jsx`, com Guiado e Interativo. Links diretos para `#projetos`, `#mais-projetos`, `#clientes` e `#contato` abrem o guia. O idioma inicial segue o navegador (PT ou EN). O retorno ao guia recupera a posição e o estado da sessão.
 - **Início.** Em `#inicio`, o cenário com neve, árvores, placas e a marca ROB / Editor de Vídeos conduz ao Forte Nevado. A última mudança visual restaurou apenas a neve clara de 16 segundos do commit `d880267`, mantendo a paralaxe e a preferência de redução de movimento. Ver seção 62.
 - **Destaques.** Em `#projetos`, o cartão tem quatro trabalhos, busca e duas abas sempre disponíveis. O X do cartão é decorativo. O player tem fechamento próprio. A personalização soma 84 roupas e acessórios, 36 cabelos, 36 fundos e 12 cores. Cabelos, fones e chapéus ocupam a mesma posição. A restauração recupera o visual inicial e o fundo do Rookie. Ver seções 56 a 58.
 - **Catálogos.** Em `#mais-projetos`, as capas de Vídeos e Shorts ficam lado a lado no Centro, sem botão adicional. Cada capa reage separadamente. Os nove trabalhos verticais ficam em Shorts. Vídeos mostra “Em breve” até entrar um trabalho horizontal. A navegação aceita cliques, setas e gestos. O X e Esc retornam às capas. As dobras usam os quadros originais em `PageCorner`. Ver seções 54, 55 e 59.
@@ -26,7 +28,7 @@ O fundo de Destaques é o item original Rookie's Giveaway (9250), copiado de `as
 
 ### Para continuar localmente
 
-- Na raiz, usar `npm ci` em uma instalação nova e `npm run dev -- --port 5187` para desenvolver. Para reproduzir a verificação local da versão de produção, executar `npm run build`, `node scripts/test-routes.mjs` e `npm run preview -- --port 4197`.
+- Na raiz, usar `npm ci` em uma instalação nova e `npm run dev -- --host 127.0.0.1 --port 5173` para desenvolver. Para reproduzir a verificação local da versão de produção, executar `npm run build`, `node scripts/test-routes.mjs` e `npm run preview -- --port 4197`.
 - Preservar as alterações locais ainda sem commit. As pastas brutas de mídia e fontes servem à extração. A aplicação usa os arquivos selecionados em `public/`, os dados em `src/` e as imagens de `assets/`. Os scripts de importação não fazem parte da compilação na Vercel.
 
 ## 1. Visão geral e branches Git
@@ -547,3 +549,43 @@ Referências consultadas em 17/12/2026 — [Vite na Vercel](https://vercel.com/d
 - As peças são gratuitas e o saldo exibido é zero. Os selos contam as quatro salas visitadas durante a exploração e dão acesso ao mapa. O guarda-roupa guiado e os NPCs seguem independentes.
 - O módulo `src/data/visitorWardrobe.js` define as peças e a ordem das camadas. Para reconstruir os recursos a partir do acervo local, executar `node scripts/import-visitor.mjs` e depois `powershell -File scripts/import-rob.ps1 -Visitor` para aplicar a paleta cinza e vermelha à roupa 4145. As animações são carregadas sob demanda. Nenhuma imagem gerada por IA.
 - Build aprovado, com testes de inventário (`node scripts/test-visitor.mjs`), rotas, áudio e animações. No Chrome, verificados os tamanhos 1366×860, 390×844 e 844×390, com mouse, teclado e toque emulado. Sem publicação.
+
+## 70. Lembrete para a fase de otimização — 18/12/2026
+
+A prioridade é terminar o site. Retomar estas tarefas somente após concluir as funcionalidades e iniciar a fase de otimização.
+
+- [ ] Preservar os originais e testar cópias dos vídeos dos clientes em 1080 × 1920 a 60 FPS. Comparar os atuais 23–25 Mbps com 6–8 Mbps usando FFmpeg, H.264, CRF 18, preset slow, limite de 8 Mbps e Fast Start como ponto de partida.
+- [ ] Comparar a qualidade visual em cenas de movimento e textos antes de substituir qualquer arquivo. Medir o tempo de início, as pausas e os quadros perdidos em conexões lentas.
+- [ ] Avaliar reprodução adaptativa entre 1080p60 e 720p60 conforme a conexão.
+
+## 71. Estado das salas e da navegação — 18/12/2026
+
+As posições e ações atuais estão em `src/rooms/roomsConfig.js`. O visitante controla um pinguim azul sem nome. ROB e anaxts9 são personagens clicáveis nas quatro salas. As decisões abaixo substituem as posições e interações antigas das seções 67 e 68.
+
+- **Centro.** ROB e anaxts9 ficam na praça. O visitante pode entrar nas outras salas pelas portas ou pelo mapa. A neve caindo continua exclusiva do hero guiado.
+- **Balada.** ROB dança atrás da mesa do DJ com a roupa animada 4145. O equipamento cobre a parte inferior do personagem. anaxts9 dança na pista. A mesa perdeu o atalho de Projetos e a antiga janela roxa foi removida. O atalho superior Projetos e os links de projetos da lista de clientes abrem a seleção de livros.
+- **Café.** ROB está sentado na ponta do sofá vermelho da esquerda, em (206, 511), olhando para sudeste. anaxts9 está sentada perto da mesa. O atalho Clientes continua disponível.
+- **Loja.** ROB está sentado na cadeira esquerda em (764, 399), olhando para sudeste. anaxts9 está na direita em (933, 399), olhando para sudoeste. Estão virados um para o outro, com as mãos livres. O usuário pediu para remover a simulação de leitura porque o sprite exato do catálogo aberto não foi localizado. Manter essa decisão.
+- **Livros e cartas.** O livro da Loja abre Vídeos e Shorts lado a lado. Cada X fecha a seleção inteira e retorna à sala. As dobras da capa Shorts têm ajustes próprios em `src/components/IslandReader.css`. O envelope da interface abre os depoimentos no álbum de postais do guia. Os componentes compartilhados são `IslandReader`, `ProjectCatalog`, `ClientMail` e `PageCorner`.
+
+## 72. Cartões dos personagens — 18/12/2026
+
+- O clique no Canvas passa `onClickOverlay` para `src/App.jsx`. O componente `IslandReader.jsx` abre o cartão na sala atual. `HighlightInventory.jsx` e seu CSS compartilham a moldura, a galeria e o player com o guia. O X dos cartões interativos funciona. O X decorativo permanece só no cartão de Destaques do guia.
+- **anaxts9.** O cartão mostra o nome, o pinguim rosa com moletom roxo, cabelo castanho e fundo nevado, e a contagem de vídeos da galeria. Hoje são nove Shorts, quatro MP4 no R2 e cinco do YouTube. A galeria tem busca, paginação e reprodução. São 12 espaços no computador e seis por página no celular em retrato. Fechar o vídeo mantém o cartão aberto. A aba superior alterna a galeria. A inferior e o envelope abrem apenas o depoimento da criadora. O sorriso abre o Instagram. O selo foi removido deste cartão. As dicas amarelas aparecem ao passar o mouse ou focar os atalhos.
+- **ROB.** O cartão usa o traje 4145, fundo 9274 e a legenda Editor de vídeos. A aba recolhível usa `ContactPanel` com Discord, WhatsApp, e-mail e X. O sorriso abre o perfil no X e o envelope abre o e-mail. O botão Discord copia o usuário cadastrado e exibe a confirmação.
+- **Adicionar outro cliente.** Em `src/data/portfolio.js`, incluir em `CREATORS` um ID único, nome, avatar, perfil, visual em `outfit`, depoimento, postal e vídeos. `ALL_WORKS` associa cada vídeo ao `creatorId`. Em `roomsConfig.js`, configurar o personagem nas salas desejadas com `onClickOverlay: { creatorId: "mesmo-id" }`. O cartão filtra por esse ID. Os contatos do ROB ficam em `CONTACT`. O inventário do visitante continua independente, conforme a seção 69.
+
+## 73. Barra e falas dos pinguins — última entrega de 18/12/2026
+
+- Em `GameDock.jsx`, `GameDock.css` e `GameStage.jsx`, foram removidos o campo de fala, os botões de chat e envio, o foco por digitação e o envio de mensagens pelo visitante. **Deixar o centro da barra vazio.** Emotes, ações, bola de neve, cartão, mapa, idioma e áudio continuam disponíveis.
+- Os balões de texto usam os sprites originais `balloon.png` e `balloon-text.png` de `public/media/ui/`. A ponta foi incluída em `scripts/import-interface.ps1`. O desenho no Canvas preserva as bordas ao redimensionar, com Burbank Small de 24 px, largura virtual de 256 px e quebra de linha.
+- Uma fala por vez, visível por 4,5 s, com a primeira após 4,5 a 11 s. No Centro, ROB e anaxts9 se alternam com intervalo de 16 a 30 s entre inícios. No Café, anaxts9 fala a cada 30 a 44 s. Loja e Balada seguem sem falas automáticas. A abertura de cartões, janelas ou editor interrompe a sequência. As frases do ROB vêm de `HERO_PHRASES` e as da cliente de `bubblePt` e `bubbleEn`.
+- Ao versionar, incluir **`public/media/ui/balloon-text.png`**, ainda fora do controle de versão nesta revisão, junto com o script e as alterações em `src/`.
+
+## 74. Áudio, reprodução e verificações — 18/12/2026
+
+- **Pedidos de download.** O usuário viu janelas do gerenciador de downloads para músicas e efeitos ao trocar de sala. O código atual de `src/utils/sfx.js` importa módulos por nome de `src/utils/roomAudio/`, decodifica Base64 em memória e usa Web Audio com cache. Preservar esse fluxo, sem voltar a solicitar os MP3 diretamente. Ainda convém confirmar em janela anônima com o gerenciador do usuário ativo.
+- **Reprodução.** Os quatro MP4 locais são H.264, 1080 × 1920, 60 FPS e aproximadamente 23–25 Mbps. Durante o vídeo, o Canvas mantém o último quadro da sala, a música pausa e o player do cartão abre sem desfoque no fundo. Ao fechar, a sala volta a animar. A amostra local no Chrome ficou entre 59,4 e 60 FPS. O teste usou cópias locais dos MP4. A rede do ambiente impediu validar a reprodução real no R2 e no YouTube. Não houve recompressão. O lembrete de otimização continua na seção 70.
+- **Testes locais.** O último `npm run build` passou com aviso de tamanho dos pacotes. Foram conferidos os cartões nas quatro salas, layout móvel, busca, paginação, cópia do Discord, retorno do vídeo, barra vazia, atalho de emotes e duração dos balões. Na revisão do documento passaram `node scripts/test-routes.mjs`, `node scripts/test-room-motion.mjs` e `node scripts/test-visitor.mjs`.
+- **Pendência de teste.** `node scripts/test-room-audio.mjs` falhou na linha 57. A asserção espera `/media/audio/dance.mp3` e recebe um `ArrayBuffer` do carregamento atual. Atualizar a simulação e as asserções para o formato em memória quando for trabalhar no áudio. A falha isolada não confirma defeito na reprodução. O teste imprime muitos bytes em caso de erro, portanto limitar a saída.
+- **Prioridade.** Aguardar a próxima solicitação funcional do usuário para o modo interativo. Antes de publicar, conferir as pendências da seção 63, os recursos versionados e os vídeos externos. Reservar bitrate, versões adaptativas e demais otimizações para a etapa final.

@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Play, Search } from "lucide-react";
 import wardrobe from "../data/wardrobe.json";
 import { PaperDoll } from "./PaperDoll";
-import { PortfolioWindow, VideoCard } from "./RoomOverlays";
+import { ContactPanel, PortfolioWindow, VideoCard } from "./RoomOverlays";
+import { CONTACT } from "../data/portfolio";
 import "./HighlightInventory.css";
 
-function Profile({ title, works, lang, outfit, panel, reset }) {
+function Profile({ title, works, subtitle, lang, outfit, panel, reset, onClose, children }) {
   const pt = lang === "pt";
   const links = [
     ["mais-projetos", "profile-stamps-icon", pt ? "Mais projetos" : "More projects"],
@@ -19,15 +20,16 @@ function Profile({ title, works, lang, outfit, panel, reset }) {
     </div>
     <span className="profile-member" aria-hidden="true"/>
     <h2>{title}</h2>
-    <span className="profile-x" aria-hidden="true"/>
+    {onClose ? <button className="profile-x" aria-label={pt ? "Fechar" : "Close"} onClick={onClose}/>
+      : <span className="profile-x" aria-hidden="true"/>}
     {panel==="wardrobe" ? <button className="profile-total wardrobe-reset" onClick={reset}>
       {pt ? "Restaurar visual" : "Reset outfit"}
     </button> : <div className="profile-total">
       <img src="/media/ui/profile-card-coin.png" alt=""/>
-      {lang === "pt" ? "Vídeos" : "Videos"}: {works.length}
+      {subtitle ?? `${pt ? "Vídeos" : "Videos"}: ${works.length}`}
     </div>}
     <nav className="profile-links" aria-label={pt ? "Atalhos" : "Shortcuts"}>
-      {links.map(([id, icon, label]) =>
+      {children ?? links.map(([id, icon, label]) =>
         <a key={id} href={"#" + id}>
           <img src={"/media/ui/" + icon + ".png"} alt=""/>
           <span>{label}</span>
@@ -61,7 +63,7 @@ const categories = {
 const compactQuery = "(max-width:650px) and (orientation:portrait)";
 const normalize = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 
-function Inventory({ dressing, lang, works, t, outfit, onChange, onSelect }) {
+function Inventory({ dressing, lang, works, t, outfit, onChange, onSelect, creatorName }) {
   const pt = lang === "pt";
   const [query,setQuery] = useState("");
   const [category,setCategory] = useState("items");
@@ -81,7 +83,7 @@ function Inventory({ dressing, lang, works, t, outfit, onChange, onSelect }) {
   const page = Math.floor(first/size);
   const pages = Math.ceil(list.length/size);
   const visible = list.slice(page*size,(page+1)*size);
-  const label = dressing ? categories[category][lang] : (pt ? "Destaques" : "Highlights");
+  const label = dressing ? categories[category][lang] : creatorName ?? (pt ? "Destaques" : "Highlights");
   function search(text) {
     setFirst(0);
     setQuery(text);
@@ -136,6 +138,61 @@ function Inventory({ dressing, lang, works, t, outfit, onChange, onSelect }) {
       {dressing ? (pt ? "Nenhum item encontrado" : "No items found") :
         (pt ? "Nenhum vídeo encontrado" : "No videos found")}
     </p>}
+  </>;
+}
+
+export function RobCard({ lang, t, onClose }) {
+  const [expanded, setExpanded] = useState(true);
+  const pt = lang === "pt";
+  return <div className="featured-work creator-card rob-card" data-expanded={expanded}>
+    <Profile title="ROB" lang={lang} onClose={onClose} subtitle={pt ? "Editor de vídeos" : "Video editor"}
+      outfit={{color:"#333333", body:4145, background:9274}}>
+      <a href={CONTACT.xUrl} target="_blank" rel="noopener noreferrer" aria-label={pt ? "Perfil no X" : "X profile"}>
+        <img src="/media/ui/emotes-1.png" alt=""/>
+        <span aria-hidden="true">{pt ? "Perfil no X" : "X profile"}</span>
+      </a>
+      <a href={"mailto:" + CONTACT.email} aria-label={pt ? "Enviar e-mail" : "Send email"}>
+        <img src="/media/ui/profile-mail-icon.png" alt=""/>
+        <span aria-hidden="true">{pt ? "Enviar e-mail" : "Send email"}</span>
+      </a>
+    </Profile>
+    <button className="inventory-tab" aria-label={pt ? "Contatos" : "Contact"}
+      aria-controls="rob-contacts" aria-expanded={expanded} onClick={()=>setExpanded(open=>!open)}/>
+    <div className="highlight-inventory" id="rob-contacts" hidden={!expanded}>
+      <ContactPanel lang={lang} t={t}/>
+      <span className="inventory-sort">{pt ? "Contatos" : "Contact"}</span>
+    </div>
+  </div>;
+}
+
+export function CreatorCard({ creator, works, lang, t, selected, onSelect, onClose, onReview }) {
+  const [expanded, setExpanded] = useState(true);
+  const pt = lang === "pt";
+  const videos = (pt ? "Vídeos de " : "Videos by ") + creator.name;
+  const review = (pt ? "Depoimento de " : "Review by ") + creator.name;
+  const toggle = () => setExpanded(open => !open);
+  return <>
+    <div className="featured-work creator-card" data-expanded={expanded}>
+      <Profile title={creator.name} works={works} lang={lang} onClose={onClose}
+        outfit={creator.outfit ?? {color:"#333333"}}>
+        {creator.profile && <a href={creator.profile} target="_blank" rel="noopener noreferrer"
+          aria-label={(pt ? "Perfil de " : "Profile of ") + creator.name}>
+          <img src="/media/ui/emotes-1.png" alt=""/>
+          <span aria-hidden="true">{pt ? "Ver perfil" : "View profile"}</span>
+        </a>}
+        {creator.comment && <button aria-label={review} onClick={onReview}>
+          <img src="/media/ui/profile-mail-icon.png" alt=""/>
+          <span aria-hidden="true">{pt ? "Ver feedback" : "Read review"}</span>
+        </button>}
+      </Profile>
+      <button className="inventory-tab" aria-label={videos} aria-expanded={expanded}
+        aria-controls="creator-videos" onClick={toggle}/>
+      {creator.comment && <button className="inventory-tab" data-tab="review" aria-label={review} onClick={onReview}/>}
+      <div className="highlight-inventory" id="creator-videos" hidden={!expanded}>
+        <Inventory works={works} lang={lang} t={t} onSelect={onSelect} creatorName={videos}/>
+      </div>
+    </div>
+    {selected && <HighlightPlayer item={selected} lang={lang} t={t} onClose={()=>onSelect(null)}/>}
   </>;
 }
 

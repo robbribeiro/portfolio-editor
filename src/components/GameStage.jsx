@@ -12,13 +12,17 @@ import { sfx } from "../utils/sfx";
 import audio from "../engine/audio.json";
 
 const sprites = new Map();
-function drawSprite(ctx, key, x, y, width) {
+function getSprite(key) {
   if (!sprites.has(key)) {
     const img = new Image();
     img.src = "/media/ui/" + key + ".png";
     sprites.set(key, img);
   }
-  const img = sprites.get(key);
+  return sprites.get(key);
+}
+
+function drawSprite(ctx, key, x, y, width) {
+  const img = getSprite(key);
   if (!img.naturalWidth) return;
   const w = width ?? img.width;
   const h = w * img.height / img.width;
@@ -34,6 +38,7 @@ export default function GameStage({
   onChangeScene,
   onOpenOverlay,
   hasOverlay,
+  videoActive,
   lang,
   onLangChange,
   sfxEnabled,
@@ -45,7 +50,6 @@ export default function GameStage({
   const roomMotion = useMemo(() => new RoomMotion(room.atlas), [room]);
 
   const canvasRef = useRef(null);
-  const chatInputRef = useRef(null);
   const visited = useRef(new Set());
   useEffect(() => { visited.current.add(scene); }, [scene]);
 
@@ -63,8 +67,6 @@ export default function GameStage({
     mouseY: 650,
     pendingOverlay: null,
     pendingRoom: null,
-    bubble: "",
-    bubbleUntil: 0,
     emote: "",
     emoteUntil: 0,
     snowballs: [], // { sx, sy, tx, ty, t, dur }
@@ -78,7 +80,6 @@ export default function GameStage({
   const playerCardOpenRef = useRef(playerCardOpen);
   playerCardOpenRef.current = playerCardOpen;
 
-  const [chatText, setChatText] = useState("");
   const [menu, setMenu] = useState(null);
   const [snowballMode, setSnowballMode] = useState(false);
   const snowballModeRef = useRef(snowballMode);
@@ -123,18 +124,33 @@ export default function GameStage({
     setEditorPts([]);
   }, [scene, prevScene]);
 
-  const robSpeech = useRef({});
+  const speech = useRef(null);
   useEffect(() => {
-    if (scene !== "plaza") return;
-    const list = HERO_PHRASES[lang] || HERO_PHRASES.pt;
-    robSpeech.current = { text: list[0], until: performance.now() + 5200 };
-    let idx = 0;
-    const id = setInterval(() => {
-      idx = (idx + 1) % list.length;
-      robSpeech.current = { text: list[idx], until: performance.now() + 4200 };
-    }, 6000);
-    return () => clearInterval(id);
-  }, [scene, lang]);
+    if (hasOverlay || editorMode || playerCardOpen) return;
+    const speakers = room.npcs.filter(npc => npc.id === "rob-plaza" || npc.bubblePt);
+    if (!speakers.length) return;
+    const lines = HERO_PHRASES[lang] || HERO_PHRASES.pt;
+    let index = Math.floor(Math.random() * lines.length);
+    let turn = Math.floor(Math.random() * speakers.length);
+    let timer;
+    function schedule(min, spread) {
+      timer = setTimeout(speak, min + Math.random() * spread);
+    }
+    function speak() {
+      if (document.hidden) return schedule(6000, 9000);
+      const npc = speakers[turn++ % speakers.length];
+      const text = npc.id === "rob-plaza" ? lines[index++ % lines.length]
+        : lang === "en" ? npc.bubbleEn : npc.bubblePt;
+      speech.current = { npc, text, until: performance.now() + 4500 };
+      // A lone speaker repeats less often than a conversation.
+      schedule(speakers.length > 1 ? 16000 : 30000, 14000);
+    }
+    schedule(4500, 6500);
+    return () => {
+      clearTimeout(timer);
+      speech.current = null;
+    };
+  }, [room, lang, hasOverlay, editorMode, playerCardOpen]);
 
   useEffect(() => {
     loadRoomArt(room.atlas);
@@ -171,8 +187,6 @@ export default function GameStage({
 
   // Authentic Club Penguin Keyboard Shortcuts:
   // - F2 toggles Room Editor
-  // - When chat input is NOT focused: D = Dance, W = Wave, S = Sit (8-dir!), T = Snowball, E = Emotes
-  // - Any other printable letter focuses the chat input immediately!
   useEffect(() => {
     const onKeyDown = (e) => {
       if (hasOverlay || e.isComposing) return;
@@ -181,10 +195,7 @@ export default function GameStage({
         setEditorMode((v) => !v);
         return;
       }
-      if (document.activeElement === chatInputRef.current) {
-        if (e.key === "Escape") chatInputRef.current.blur();
-        return;
-      }
+      if (e.target.closest?.("input,textarea,select,[contenteditable=true]")) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       const k = e.key.toLowerCase();
@@ -211,9 +222,6 @@ export default function GameStage({
         e.preventDefault();
         setSnowballMode(false);
         setMenu(v => v === "emotes" ? null : "emotes");
-      } else if (e.key.length === 1 && chatInputRef.current && !e.target.closest("button,a,input,textarea,select")) {
-        setSnowballMode(false);
-        chatInputRef.current.focus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -225,7 +233,8 @@ export default function GameStage({
   // =====================================================================
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    // Keep the last room frame while the player uses the compositor.
+    if (!canvas || videoActive) return;
     const ctx = canvas.getContext("2d");
 
     let rafId = 0;
@@ -430,20 +439,12 @@ export default function GameStage({
       for (const item of renderables) item.draw();
 
       // E. Speech & Emote Bubbles (always drawn crisp above penguins!)
-      for (const npc of r.npcs || []) {
-        const msg = npc.id === "rob-plaza"
-          ? (now < robSpeech.current.until && robSpeech.current.text)
-          : (lang === "en" ? npc.bubbleEn : npc.bubblePt);
-        if (msg) {
-          const sc = 0.84 + (npc.y / VIRTUAL_H) * 0.28;
-          drawSpeechBubble(ctx, npc.x, npc.y - 96 * sc, msg);
-        }
+      if (speech.current?.until > now) {
+        const { npc, text } = speech.current;
+        drawSpeechBubble(ctx, npc.x, npc.y - 95, text);
       }
-
       if (g.emote && g.emoteUntil > now) {
         drawEmoteBubble(ctx, g.px, g.py - 102 * pScale, g.emote);
-      } else if (g.bubble && g.bubbleUntil > now && g.state !== "walk") {
-        drawSpeechBubble(ctx, g.px, g.py - 100 * pScale, g.bubble);
       }
 
       // F. Parabolic Flying Snowballs + Ground Shadows!
@@ -473,7 +474,7 @@ export default function GameStage({
 
     rafId = requestAnimationFrame(loop);
     return () => { observer.disconnect(); cancelAnimationFrame(rafId); };
-  }, [scene, roomMotion, hasOverlay, lang, t, onChangeScene, onOpenOverlay]);
+  }, [scene, roomMotion, hasOverlay, videoActive, lang, t, onChangeScene, onOpenOverlay]);
 
   // Convert DOM client (x, y) to 1520 x 960 virtual coordinates
   const toVirtual = (clientX, clientY) => {
@@ -596,18 +597,6 @@ export default function GameStage({
     g.pendingOverlay = hit?.it?.overlay ? { overlay: hit.it.overlay, readyAt } : null;
   };
 
-  const handleChatSubmit = (e) => {
-    e.preventDefault();
-    const msg = chatText.trim();
-    if (!msg) return;
-    const g = gameRef.current;
-    g.emote = "";
-    g.bubble = msg;
-    g.bubbleUntil = performance.now() + 5200;
-    setChatText("");
-    chatInputRef.current?.blur();
-  };
-
   const sendEmote = (em) => {
     setMenu(null);
     if (audio.emotes[em]) sfx.effect(audio.emotes[em]);
@@ -634,7 +623,7 @@ export default function GameStage({
           <ArrowLeft aria-hidden="true"/><span>{lang === "pt" ? "Voltar ao portfólio" : "Back to portfolio"}</span>
         </button>
         {[
-          ["projects", t.projectsTitle, Clapperboard],
+          ["books", t.projectsTitle, Clapperboard],
           ["clients", t.clientsTitle, Coffee],
           ["contact", t.buildings.loja.sub, Mail],
         ].map(([key,label,Icon]) =>
@@ -757,7 +746,7 @@ export default function GameStage({
             onClick={() => onOpenOverlay("map")} />
           <GameDock {...{
             lang, t, scene, menu, setMenu, sendEmote, triggerAction, snowballMode, setSnowballMode,
-            chatInputRef, handleChatSubmit, chatText, setChatText, playerCardOpen, setPlayerCardOpen,
+            playerCardOpen, setPlayerCardOpen,
             onChangeScene, onLangChange, sfxEnabled, onToggleSfx, onOpenOverlay,
           }} />
           {/* Bottom-Right Room Catalog Icon (Penguin Style / Projects / Menu) */}
@@ -807,40 +796,40 @@ export default function GameStage({
 /* =====================================================================
    Canvas UI Helpers (Bubbles, Crosshair, F2 Room Editor)
    ===================================================================== */
+// Original nine-slice margins keep the outline and pointer at native size.
 function drawSpeechBubble(ctx, x, y, text) {
+  const body = getSprite("balloon");
+  const tail = getSprite("balloon-text");
+  if (!body.naturalWidth || !tail.naturalWidth) return;
   ctx.save();
-  ctx.font = '700 14px "Burbank Small", Arial, sans-serif';
-  const padX = 14;
-  const w = Math.min(280, Math.max(54, ctx.measureText(text).width + padX * 2));
-  const h = 32;
-  const bx = Math.max(12, Math.min(VIRTUAL_W - w - 12, x - w / 2));
-  const by = Math.max(12, y - h);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.strokeStyle = "#0f172a";
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.roundRect(bx, by, w, h, 10);
-  ctx.fill();
-  ctx.stroke();
-
-  // Tail
-  const tx = Math.max(bx + 12, Math.min(bx + w - 12, x));
-  ctx.beginPath();
-  ctx.moveTo(tx - 6, by + h - 1);
-  ctx.lineTo(tx, by + h + 8);
-  ctx.lineTo(tx + 6, by + h - 1);
-  ctx.closePath();
-  ctx.fillStyle = "#ffffff";
-  ctx.fill();
-  ctx.stroke();
-  // Cover inner tail seam
-  ctx.fillRect(tx - 5, by + h - 3, 10, 4);
-
-  ctx.fillStyle = "#0f172a";
+  ctx.font = '24px "Burbank Small", Arial, sans-serif';
+  const width = 256;
+  const lines = [];
+  let line = "";
+  for (const word of text.split(/\s+/)) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > width - 28) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  lines.push(line);
+  const height = 42 + 23 * (lines.length - 1);
+  ctx.translate(Math.round(x - width / 2), Math.round(y - height));
+  function strip(img, sy, sh, dy, dh, right) {
+    const w = img.naturalWidth;
+    ctx.drawImage(img, 0, sy, 15, sh, 0, dy, 15, dh);
+    ctx.drawImage(img, 15, sy, w - 15 - right, sh, 15, dy, width - 15 - right, dh);
+    ctx.drawImage(img, w - right, sy, right, sh, width - right, dy, right, dh);
+  }
+  strip(body, 0, 15, 0, 15, 15);
+  strip(body, 15, body.naturalHeight - 30, 15, height - 30, 15);
+  strip(body, body.naturalHeight - 15, 15, height - 15, 15, 15);
+  strip(tail, 0, 40, height, 40, 110);
+  ctx.fillStyle = "#000";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, bx + w / 2, by + h / 2 + 0.5, w - 16);
+  lines.forEach((part, i) => ctx.fillText(part, width / 2, 29 + i * 23));
   ctx.restore();
 }
 
