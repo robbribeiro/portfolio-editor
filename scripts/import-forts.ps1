@@ -50,23 +50,36 @@ try {
   Draw-FortFrame blue_pole 986 220
   Draw-FortFrame blue_fort 896 360
   Draw-FortFrame blue_flag0001 926 234
-  # Clear the original baked shadow before relocating the red fort.
-  $g.FillEllipse([Drawing.Brushes]::White,390,538,552,362)
+  # Move the actual snow shadow with the red fort, keeping the snowballs.
+  $g.Flush()
+  $shadow = $scene.Clone([Drawing.Rectangle]::new(440,585,450,248),$scene.PixelFormat)
+  $snow = $scene.GetPixel(850,640)
+  for ($y=0; $y -lt $shadow.Height; $y++) {
+    for ($x=0; $x -lt $shadow.Width; $x++) {
+      $p = $shadow.GetPixel($x,$y)
+      if ($p.R -ge 250 -and $p.G -ge 250 -and $p.B -ge 250) {
+        $shadow.SetPixel($x,$y,[Drawing.Color]::Transparent)
+      } else {
+        $scene.SetPixel((440+$x),(585+$y),$snow)
+      }
+    }
+  }
   $scene.Save("$out/forts.png",[Drawing.Imaging.ImageFormat]::Png)
   # Keep the flag, walls and snowballs together on a responsive foreground layer.
   $g.Clear([Drawing.Color]::Transparent)
   $g.TranslateTransform(-440,-380)
-  $g.FillEllipse([Drawing.Brushes]::LightGray,474,650,315,105)
+  # Keep the ground shadows on the same grid as the walls and snowballs.
+  $g.DrawImageUnscaled($shadow,440,585)
   Draw-FortFrame red_fort 445 515
   Draw-FortFrame red_pole 654 386
   Draw-FortFrame red_fort_front 596 579
   Draw-FortFrame red_flag0001 575 404
-  Draw-FortFrame snowballs 644 760
-  $fort = $scene.Clone([Drawing.Rectangle]::new(0,0,370,435),$scene.PixelFormat)
+  $fort = $scene.Clone([Drawing.Rectangle]::new(0,0,412,435),$scene.PixelFormat)
   try { $fort.Save("$out/red-fort.png",[Drawing.Imaging.ImageFormat]::Png) }
   finally { $fort.Dispose() }
 } finally {
   $g.Dispose()
+  if ($shadow) { $shadow.Dispose() }
   $scene.Dispose()
   foreach ($page in $pages.Values) { $page.Dispose() }
 }
@@ -74,7 +87,7 @@ try {
 # Dress the path behind the stadium on the same grid as the room.
 $path = [Drawing.Bitmap]::new(1520,540)
 $land = [Drawing.Graphics]::FromImage($path)
-function Draw-PathProp($room,$name,$x,$y,$width,[switch]$mirror,$export) {
+function Draw-PathProp($room,$name,$x,$y,$width,[switch]$mirror) {
   if ($room -eq 'furniture') {
     $image = [Drawing.Bitmap]::new("$root/assets-master-media/media/furniture/icon/@5x/$name.png")
     $r = @{ x=0; y=0; w=$image.Width; h=$image.Height }
@@ -88,11 +101,6 @@ function Draw-PathProp($room,$name,$x,$y,$width,[switch]$mirror,$export) {
   }
   $state = $land.Save()
   try {
-    if ($export) {
-      $crop = $image.Clone([Drawing.Rectangle]::new($r.x,$r.y,$r.w,$r.h),$image.PixelFormat)
-      try { $crop.Save("$out/$export",[Drawing.Imaging.ImageFormat]::Png) }
-      finally { $crop.Dispose() }
-    }
     $land.TranslateTransform($x,$y)
     if ($mirror) { $land.TranslateTransform($width,0); $land.ScaleTransform(-1,1) }
     $dest = [Drawing.Rectangle]::new(0,0,$width,[math]::Round($width*$r.h/$r.w))
@@ -103,18 +111,13 @@ function Draw-PathProp($room,$name,$x,$y,$width,[switch]$mirror,$export) {
 try {
   $land.TranslateTransform(0,320)
   $land.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-  Draw-PathProp forest middle -230 -242 648 -mirror -export "middle.png"
   Draw-PathProp furniture 486 998 -184 142
-  Draw-PathProp furniture 486 1084 -258 214
+  # Tuck the middle pine behind the rocks and the clock's snowy roof.
+  Draw-PathProp furniture 486 1084 -216 214
   Draw-PathProp furniture 486 1246 -178 166
   Draw-PathProp cove rock_1 1018 -67 95
   Draw-PathProp cove rock_2 1110 -49 57
-  Draw-PathProp shack fence 370 -78 185
-  Draw-PathProp forts snowballs 528 5 49
-  Draw-PathProp furniture 483 643 -132 186
   Draw-PathProp forest sign 872 -43 68 -mirror
-  Draw-PathProp furniture 486 -63 -131 229
-  Draw-PathProp cove rock_2 97 48 75
   Draw-PathProp furniture 486 958 9 211
   Draw-PathProp furniture 486 889 67 141
   $path.Save("$out/forts-gate.png",[Drawing.Imaging.ImageFormat]::Png)

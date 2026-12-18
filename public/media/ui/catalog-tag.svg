@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 56" preserveAspectRatio="none">
-  <path d="M4 6Q54 1 130 4L159 27L131 52Q60 48 4 51Q0 29 4 6Z" fill="#ffdb39" stroke="#291908" stroke-width="3"/>
-  <path d="M5 45Q60 42 130 46L153 27L130 50Q59 47 5 50Z" fill="#e9a215"/>
-  <circle cx="136" cy="26" r="6" stroke="#412908" stroke-width="3" fill="#fffbce"/>
-  <path d="M137 25C144 5 166 2 160 13Q155 18 151 15" stroke="#171311" stroke-width="3" fill="none" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 44">
+  <!-- Clothing catalog buy1, with space for the platform and a fixed cord end. -->
+  <g stroke="#100f0c" stroke-linejoin="round" stroke-width="1.9">
+    <path fill="#ffe362" d="M4 5Q45 0 97 4Q109 6 120 21Q115 31 100 40Q55 37 4 42Q-1 26 4 5Z"/>
+    <circle cx="102" cy="20" r="6" fill="#fff9d8"/>
+    <path fill="none" stroke-width="2.2" stroke-linecap="round" d="M104 23C94 11 119 2 131 5Q143 6 143 1"/>
+  </g>
 </svg>

@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import GuidedPortfolio from "./components/GuidedPortfolio";
+import ModePicker from "./components/ModePicker";
+import IslandReader from "./components/IslandReader";
 import {
   ProjectsOverlay,
   ClientsOverlay,
@@ -10,16 +12,42 @@ import { I18N } from "./data/portfolio";
 import { sfx } from "./utils/sfx";
 
 const GameStage = lazy(() => import("./components/GameStage"));
+const sections = ["#projetos", "#mais-projetos", "#clientes", "#contato"];
 
 export default function App() {
-  const [explore, setExplore] = useState(false);
-  const [playerLook, setPlayerLook] = useState({ colorId:"blue", items:["headphones"] });
+  const [mode, setMode] = useState(() => sections.includes(location.hash) ? "guide" : "choose");
+  const explore = mode === "island";
+  const [playerLook, setPlayerLook] = useState({ colorId:"blue", items:[], background:9274, favorites:[] });
   const returnY = useRef(null);
-  const reelPosition = useRef(0);
+  const reelPosition = useRef({ selected: null, videos: 0, shorts: 0 });
+  const highlightState = useRef({ panel:"videos", outfit:null });
+  useEffect(() => {
+    function restore(event) {
+      const next = event.state?.portfolioMode ?? "guide";
+      if (next !== "island") sfx.clearCache();
+      if (next === "choose") returnY.current = null;
+      setOverlay(null);
+      setMode(next);
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
   function changeMode(free) {
-    if (free) returnY.current = window.scrollY;
+    const next = free ? "island" : "guide";
+    if (mode === "choose") {
+      // Back takes the visitor to the two penguins. Keep existing section links intact.
+      history.replaceState({ ...history.state, portfolioMode:"choose" }, "");
+      history.pushState({ portfolioMode:next }, "");
+    }
+    if (free) {
+      returnY.current = mode === "choose" ? 0 : window.scrollY;
+      if (sfxEnabled) sfx.unlock();
+    } else {
+      // Release decoded soundtracks when returning to the video portfolio.
+      sfx.clearCache();
+    }
     setOverlay(null);
-    setExplore(free);
+    setMode(next);
   }
   useLayoutEffect(() => {
     if (returnY.current === null) return;
@@ -27,12 +55,12 @@ export default function App() {
     if (!explore) document.querySelector(".guide-switch")?.focus({ preventScroll:true });
   }, [explore]);
   const [roomState, setRoomState] = useState({ scene: "plaza", prev: null });
-  const [overlay, setOverlay] = useState(null); // null | projects | clients | contact | map
+  const [overlay, setOverlay] = useState(null);
   const [lang, setLang] = useState(() => {
     const b = (navigator.language || "pt").toLowerCase();
     return b.startsWith("pt") ? "pt" : "en";
   });
-  const [sfxEnabled, setSfxEnabled] = useState(false);
+  const [sfxEnabled, setSfxEnabled] = useState(true);
 
 
   const t = I18N[lang] || I18N.pt;
@@ -43,9 +71,8 @@ export default function App() {
   }, [lang, t.pageTitle]);
 
   const handleToggleSfx = () => {
-    const next = !sfxEnabled;
-    setSfxEnabled(next);
-    sfx.setEnabled(next);
+    if (!sfxEnabled) sfx.unlock();
+    setSfxEnabled(!sfxEnabled);
   };
 
   const handleChangeScene = useCallback((targetRoom, openOverlayAfter = null) => {
@@ -53,7 +80,8 @@ export default function App() {
     setOverlay(openOverlayAfter);
   }, []);
 
-  if (!explore) return <GuidedPortfolio reelPosition={reelPosition} lang={lang} t={t} setLang={setLang} onExplore={() => changeMode(true)} />;
+  if (mode === "choose") return <ModePicker lang={lang} setLang={setLang} onChoose={changeMode}/>;
+  if (!explore) return <GuidedPortfolio highlightState={highlightState} reelPosition={reelPosition} lang={lang} t={t} setLang={setLang} onExplore={() => changeMode(true)} />;
 
   return (
     <Suspense fallback={<div className="island-loading">{lang==="pt" ? "Carregando a ilha…" : "Loading island…"}</div>}>
@@ -73,6 +101,8 @@ export default function App() {
         onToggleSfx={handleToggleSfx}
         t={t}
       >
+        {(overlay === "mail" || overlay === "books") &&
+          <IslandReader key={overlay} type={overlay} lang={lang} t={t} onClose={() => setOverlay(null)} />}
         {overlay === "projects" && <ProjectsOverlay lang={lang} t={t} onClose={() => setOverlay(null)} />}
         {overlay === "clients" && <ClientsOverlay onProjects={() => handleChangeScene("dance-club", "projects")} lang={lang} t={t} onClose={() => setOverlay(null)} />}
         {overlay === "contact" && (

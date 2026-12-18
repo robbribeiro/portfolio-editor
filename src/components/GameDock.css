@@ -36,6 +36,7 @@
 .dock-menu button { display:grid; place-items:center; width:var(--cell); height:var(--cell); background-size:100% 100%; }
 .dock-menu button:hover { background-image:url(/media/ui/small-box-hover.png); }
 .emote-picker img { width:65%; height:65%; object-fit:contain; }
+.emote-picker .touch-emote { display:none; }
 .action-picker { background-image:url(/media/ui/actions.png); }
 .action-picker > button { width:calc(2 * var(--cell)); height:calc(2 * var(--cell)); }
 .action-picker > button:hover { background-image:url(/media/ui/large-box-hover.png); }
@@ -44,6 +45,11 @@
 .sit-picker button:hover { opacity:.45; }
 .game-tool { width:clamp(32px,6.6cqw,84px); aspect-ratio:1; background:center/contain no-repeat; pointer-events:auto; }
 .game-map { background-image:url(/media/ui/map-button.png); margin:0 0 1cqw 2cqw; }
+/* Shop.js places the 154 × 116 book at (1340,1055) with origin (0,2). */
+.game-tool.shop-catalog {
+  position:absolute; right:calc(26 * 100cqw / 1520); bottom:calc(21 * 100cqw / 1520);
+  width:calc(154 * 100cqw / 1520); aspect-ratio:154/116;
+}
 .game-news { background-image:url(/media/ui/news-button.png); }
 .game-mail { background-image:url(/media/ui/mail-button.png); }
 .game-map:hover { background-image:url(/media/ui/map-button-hover.png); }
@@ -55,5 +61,6 @@
   .dock-chat:focus-within { opacity:1; pointer-events:auto; }
   .dock-chat input { font-size:16px; padding-left:12px; }
   .emote-picker { grid-template-columns:repeat(5,var(--cell)); left:120%; background:white; border:2px solid #999; border-radius:10px; }
+  .emote-picker .touch-emote { display:grid; }
   .cp-frame > .cp-dock { max-height:95%; overflow-y:auto; top:2%!important; }
 }

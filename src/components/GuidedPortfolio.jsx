@@ -28,7 +28,7 @@ function Forts({lang}) {
   </div>;
 }
 
-function Reel({lang,t,reelPosition}) {
+function Reel({lang,t,reelPosition,highlightState}) {
   const track = useRef(null);
   const [active,setActive] = useState(null);
   useEffect(() => {
@@ -43,23 +43,23 @@ function Reel({lang,t,reelPosition}) {
     <div className="forest-crossing" aria-hidden="true"/>
     <Forts lang={lang}/>
     {featured && <div className="show-frame">
-      <HighlightInventory works={highlights} lang={lang} t={t} onOpen={()=>setActive(null)}/>
+      <HighlightInventory session={highlightState} works={highlights} lang={lang} t={t} onOpen={()=>setActive(null)}/>
     </div>}
     <div className="more-work">
       <div className="town-square" aria-hidden="true"/>
-      {remaining.length > 0 && <div className="catalog-wrap" id="mais-projetos" ref={track}>
-        <ProjectCatalog works={remaining} lang={lang} t={t} position={reelPosition} active={active} onPlay={setActive}/>
-      </div>}
+      <div className="catalog-wrap" id="mais-projetos" ref={track}>
+        <ProjectCatalog works={ALL_WORKS} lang={lang} t={t} position={reelPosition} active={active} onPlay={setActive}/>
+      </div>
     </div>
   </section>;
 }
 
-export default function GuidedPortfolio({lang,t,setLang,onExplore,reelPosition}) {
+export default function GuidedPortfolio({lang,t,setLang,onExplore,reelPosition,highlightState}) {
   const pt = lang === "pt";
   const explore = pt ? "Explorar a ilha" : "Explore the island";
   useLayoutEffect(() => {
     const hash = window.location.hash;
-    if ((hash === "#projetos" || hash === "#clientes") && window.scrollY === 0) {
+    if (["#projetos","#mais-projetos","#clientes","#contato"].includes(hash) && window.scrollY === 0) {
       document.getElementById(hash.slice(1))?.scrollIntoView({behavior:"instant"});
     }
   },[]);
@@ -77,12 +77,14 @@ export default function GuidedPortfolio({lang,t,setLang,onExplore,reelPosition})
       </div>
     </header>
     <SnowHero lang={lang}/>
-    <Reel reelPosition={reelPosition} t={t} lang={lang}/>
+    <Reel reelPosition={reelPosition} highlightState={highlightState} t={t} lang={lang}/>
     <section className="guide-clients" aria-labelledby="clients-title">
       <div className="cove-scenery" aria-hidden="true">
         <div className="cove-trail"/>
         <div className="cove-shore"/>
       </div>
+      <div className="cove-shore-rocks" aria-hidden="true"/>
+      <div className="cove-bank-tree" aria-hidden="true"/>
       <div className="client-panel">
         <ClientMail creators={CREATORS} lang={lang} t={t}/>
       </div>

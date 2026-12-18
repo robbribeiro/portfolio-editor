@@ -3,13 +3,25 @@ import layouts from "./layouts.json" with { type: "json" };
 export const VIRTUAL_W = 1520;
 export const VIRTUAL_H = 960;
 
+const rob = {
+  name: "ROB",
+  colorId: "black",
+  dir: "S",
+  items: ["reindeer"],
+};
+
+const anaxts9 = {
+  name: "anaxts9",
+  colorId: "pink",
+  onClickOverlay: "clients",
+};
+
 export const ROOMS = {
   plaza: {
     id: "plaza",
     namePt: "Centro",
     nameEn: "Town Center",
     atlas: "town",
-    snow: true,
     defaultSpawn: { x: 800, y: 690 },
     spawnFrom: {
       cafe: { x: 575, y: 542 },
@@ -44,18 +56,15 @@ export const ROOMS = {
     ],
     interactables: [],
     npcs: [
+      { ...rob, id: "rob-plaza", x: 1035, y: 631 },
       {
+        ...anaxts9,
         id: "anaxts9-plaza",
-        name: "anaxts9",
         x: 520,
         y: 635,
-        colorId: "pink",
-        items: [],
         dir: "SE",
-        state: "idle",
         bubblePt: "recomendo demais os cortes do ROB!",
         bubbleEn: "highly recommend ROB's edits!",
-        onClickOverlay: "clients",
       },
     ],
   },
@@ -65,9 +74,8 @@ export const ROOMS = {
     namePt: "Dance Club",
     nameEn: "Night Club",
     atlas: "dance",
-    snow: false,
+    propTargets: { stairs: { x: 1324, y: 769 }, boiler: { x: 960, y: 420 } },
     defaultSpawn: { x: 315, y: 585 },
-    catalog: { overlay: "projects", labelKey: "projectsTitle", theme: "lime" },
     triggers: [
       {
         id: "exit-club",
@@ -88,7 +96,11 @@ export const ROOMS = {
         overlay: "projects",
       },
     ],
-    npcs: [],
+    npcs: [
+      // The mixer draws at depth 340. Keep the DJ and his feet behind it.
+      { ...rob, id: "rob-dj", x: 657, y: 310, hideName: true, hitBottom: 310 },
+      { ...anaxts9, id: "anaxts9-dance", x: 842, y: 668, state: "dance" },
+    ],
   },
 
   cafe: {
@@ -96,7 +108,7 @@ export const ROOMS = {
     namePt: "Cafeteria",
     nameEn: "Coffee Shop",
     atlas: "coffee",
-    snow: false,
+    propTargets: { stairs: { x: 1255, y: 820 }, beans: { x: 1012, y: 643 } },
     defaultSpawn: { x: 730, y: 475 },
     catalog: { overlay: "clients", labelKey: "clientsTitle", theme: "amber" },
     triggers: [
@@ -114,24 +126,22 @@ export const ROOMS = {
         id: "cafe-chalkboard",
         labelPt: "Quadro de Clientes & Feedbacks",
         labelEn: "Clients & Feedback Board",
-        hitBox: { x: 868, y: 64, w: 228, h: 247 },
+        hitBox: { x: 947, y: 146, w: 214, h: 395 },
         walkTarget: { x: 805, y: 467 },
         overlay: "clients",
       },
     ],
     npcs: [
+      { ...rob, id: "rob-cafe", x: 370, y: 647 },
       {
+        ...anaxts9,
         id: "anaxts9-cafe",
-        name: "anaxts9",
         x: 590,
         y: 565,
-        colorId: "pink",
-        items: [],
         dir: "SW",
         state: "sit",
         bubblePt: "clica em mim pra ver o feedback!",
         bubbleEn: "click me to read my feedback!",
-        onClickOverlay: "clients",
       },
     ],
   },
@@ -141,9 +151,8 @@ export const ROOMS = {
     namePt: "Loja",
     nameEn: "Gift Shop",
     atlas: "shop",
-    snow: false,
     defaultSpawn: { x: 1036, y: 546 },
-    catalog: { overlay: "contact", labelKey: "contactShort", theme: "pink" },
+    catalog: { overlay: "books", sprite: "shop-catalog" },
     triggers: [
       {
         id: "exit-loja",
@@ -164,7 +173,10 @@ export const ROOMS = {
         overlay: "contact",
       },
     ],
-    npcs: [],
+    npcs: [
+      { ...rob, id: "rob-loja", x: 544, y: 635 },
+      { ...anaxts9, id: "anaxts9-loja", x: 850, y: 666, dir: "SW" },
+    ],
   },
 };
 

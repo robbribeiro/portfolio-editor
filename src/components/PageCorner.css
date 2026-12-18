@@ -1,0 +1,18 @@
+/* Keep the outer corner fixed while the original frames unfold into the page. */
+.page-corner { position:absolute; bottom:0; right:0; }
+.page-corner.top-right { top:0; bottom:auto; }
+.page-corner.bottom-left { left:0; right:auto; }
+.page-corner img {
+  display:none; pointer-events:none; max-width:none; height:auto;
+  width:calc(var(--fold-pixel) * var(--expanded-width));
+}
+.page-corner img:first-child {
+  display:block; width:calc(var(--fold-pixel) * var(--idle-width));
+}
+@media (hover:hover) {
+  button:enabled:hover > .page-corner img:first-child { display:none; }
+  button:enabled:hover > .page-corner img:nth-child(2) { display:block; }
+}
+/* Only the X has a distinct pressed frame. Page turns use the hover frame. */
+button:enabled:active > .page-corner img:not(:last-child) { display:none; }
+button:enabled:active > .page-corner img:last-child { display:block; }

@@ -7,22 +7,14 @@
   position:relative; isolation:isolate; min-height:62cqw;
   scroll-margin-top:max(var(--bar),calc(50svh - 28cqw));
   color:#111;
-  filter:drop-shadow(.45cqw .65cqw 0 #00162766);
 }
-.mail-desk {
-  position:absolute; inset:0; overflow:hidden; z-index:-1;
-  background:url('/media/ui/mail-bg.png') center 68% / 104% auto no-repeat;
-  border:2px solid #231b18; border-radius:.6cqw;
-}
-.mail-desk::before {
-  content:""; position:absolute; width:31%; aspect-ratio:480/636; top:-6%; left:6%;
-  background:url('/media/ui/mail-new-new0001.png') center / contain no-repeat;
-  transform:rotate(20deg);
-}
-.mail-album:not([hidden]) {
+.mail-album {
   position:relative; display:grid; grid-template-columns:32% 1fr; min-height:62cqw;
   padding:5.7cqw 7cqw 8cqw 10cqw;
+  filter:drop-shadow(.45cqw .65cqw 0 #00162766);
 }
+/* Reserve the album's height so the desk stays fixed when the review wraps. */
+.mail-album[inert] { visibility:hidden; }
 .mail-album::before {
   content:""; position:absolute; inset:1.7cqw .3cqw 1.3cqw -6cqw; z-index:-1;
   background:url('/media/ui/mailbook-bg.png') center / 100% 100% no-repeat;
@@ -47,38 +39,80 @@
 .mail-letter footer { display:flex; align-items:center; gap:.7cqw; font-size:max(13px,1.7cqw); color:#535354; }
 .mail-letter svg { width:1.18em; }
 .mail-close,.mail-back,.mail-forward {
-  position:absolute; background:no-repeat right top / contain; width:3.3cqw; height:9.2cqw;
+  --fold-pixel:calc(105.7cqw / 1600);
+  position:absolute; width:max(32px,3.3cqw); height:9.2cqw;
 }
-.mail-close { right:4.3%; top:2.4cqw; background-image:url('/media/ui/mailbook-close.png'); }
-.mail-close:hover { background-image:url('/media/ui/mailbook-close-hover.png'); }
-.mail-back { left:2.2%; bottom:5.9cqw; background-image:url('/media/ui/mailbook-page_left.png'); }
-.mail-forward { right:4.3%; bottom:5.35cqw; background-image:url('/media/ui/mailbook-page_right.png'); }
+.mail-close { right:4.46cqw; top:2.55cqw; }
+.mail-back { left:2.13cqw; bottom:5.47cqw; }
+.mail-forward { right:4.46cqw; bottom:5.4cqw; }
 .guide .mail-album button:disabled { cursor:default; }
-.mail-album button:enabled:hover { filter:brightness(.8); }
-.mail-open {
-  position:absolute; inset:0; width:100%; display:grid; place-items:center;
+.mail-desk {
+  position:absolute; inset:0; width:100%; display:grid; place-items:center; isolation:isolate;
 }
-.mail-open span {
-  display:grid; place-content:center; padding:15%; width:32cqw; aspect-ratio:1;
+.mail-desk::before {
+  /* Keep the brass corners and the folder that protrude past the desk. */
+  content:""; position:absolute; inset:-6cqw 0 auto; aspect-ratio:1571/1139; z-index:-1;
+  background:url('/media/ui/mail-bg.png') center/contain no-repeat;
+  rotate:1.2deg;
+  filter:drop-shadow(1px 1px 0 #211b18) drop-shadow(-1px -1px 0 #211b18)
+    drop-shadow(0 .32cqw .1cqw #190f12bb) drop-shadow(.2cqw 1.1cqw 1.05cqw #01203966);
+}
+.mail-pen {
+  position:absolute; left:6%; top:-6%; width:31.6%; aspect-ratio:490/677;
+  transform:rotate(19.5deg);
+  background:url('/media/ui/mail-pen.png') 0 0 / 800% 100% no-repeat;
+  /* Exclude the transparent space below the label from the hover target. */
+  clip-path:polygon(0 18%,20% 18%,30% 13%,82% 0,100% 0,100% 22%,40% 41%,26% 43%,26% 100%,0 100%);
+}
+.mail-note {
+  position:relative; display:grid; place-content:center; width:32cqw; aspect-ratio:441/443;
   background:url('/media/ui/mail-note.png') center / contain no-repeat;
   color:#253d40; font:bold 3.3cqw/1.1 var(--font-body); white-space:pre-line;
 }
-.mail-open:hover span { filter:brightness(1.08); }
+@media (hover:hover) {
+  .mail-pen:hover { background-position:100% 0; }
+  .mail-note:hover { color:#12651a; transform:scale(1.028); }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .mail-pen:hover { animation:mail-write calc(7s / 24) steps(7,jump-none) forwards; }
+  .mail-note:hover { animation:mail-lift calc(7s / 24) step-end forwards; }
+}
+.mail-pen:active { background-position:100% 0; }
+.mail-note:active,.mail-open:focus-visible .mail-note { color:#12651a; }
+/* Mail.js plays new0002 through new0008 once, then holds the last frame. */
+@keyframes mail-write {
+  from { background-position:calc(100% / 7) 0; }
+  to { background-position:100% 0; }
+}
+/* The yellow note is static. Use the scale of the mail reply frames (881px at rest). */
+@keyframes mail-lift {
+  0%      { transform:scale(1.018); }
+  14.286% { transform:scale(1.028); }
+  28.571% { transform:scale(1.035); }
+  42.857% { transform:scale(1.032); }
+  57.143%,71.429% { transform:scale(1.027); }
+  85.714%,100% { transform:scale(1.028); }
+}
 @media(max-width:1100px) { .client-panel { width:min(88%,800px,135svh); } }
 @media(max-width:720px) {
-  .client-panel { width:93%; }
+  /* Allow for the rings that project 6cqw past the left of the cover. */
+  .client-panel { width:90%; position:relative; left:2.5%; }
   .guide .guide-clients { padding-top:20vw; }
 }
 @media(orientation:landscape) and (max-height:610px) {
   .guide .guide-clients { padding-top:7vw; }
-  .client-panel { width:min(94%,clamp(466px,128svh,710px)); }
+  .client-panel { width:min(88%,clamp(466px,128svh,710px)); }
+  .guide .client-window { scale:.88; }
 }
 @container (width < 465px) {
   .guide .client-window { min-height:125cqw; scroll-margin-top:max(var(--bar),calc(50svh - 60cqw)); }
-  .mail-desk { background-size:auto 130%; }
-  .mail-desk::before { width:53%; top:0; }
-  .mail-open span { width:55cqw; font-size:6cqw; }
-  .mail-album:not([hidden]) { grid-template-columns:1fr; min-height:125cqw; padding:5cqw 10cqw 11cqw 12cqw; }
+  .mail-desk::before {
+    inset:0; aspect-ratio:auto; background:none;
+    border-image:url('/media/ui/mail-bg.png') 276 320 230 180 fill / 19cqw 21cqw 16cqw 12cqw;
+  }
+  .mail-pen { width:47%; top:1%; left:8%; }
+  .mail-note { width:55cqw; font-size:6cqw; top:7cqw; }
+  .mail-album { grid-template-columns:1fr; min-height:125cqw; padding:5cqw 10cqw 11cqw 12cqw; }
   .mail-album::before {
     background:none; border-image:url('/media/ui/mailbook-bg.png') 525 104 310 238 fill / 34.68cqw 6.87cqw 20.48cqw 15.72cqw;
   }
@@ -94,6 +128,6 @@
   .mail-letter img { width:13cqw; }
   .mail-letter blockquote { font-size:max(16px,5cqw); }
   .mail-letter footer { font-size:max(13px,4cqw); gap:1.4cqw; }
-  .mail-close { width:6cqw; height:16cqw; }
+  .mail-close { --fold-pixel:calc(6cqw / 49); height:16.5cqw; }
 }
 

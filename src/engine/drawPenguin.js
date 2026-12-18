@@ -1,26 +1,26 @@
 import { DIRS } from "./geometry.js";
 import sequences from "./sequences.json" with { type: "json" };
-
-export const CP_COLORS = [
-  ["blue","Azul","#003366"], ["red","Vermelho","#CC0000"],
-  ["pink","Rosa","#FF3399"], ["black","Preto","#333333"],
-  ["green","Verde","#009900"], ["orange","Laranja","#FF6600"],
-  ["yellow","Amarelo","#FFCC00"], ["purple","Roxo","#660099"],
-  ["aqua","Aqua","#02A797"], ["lime","Lima","#8AE302"],
-].map(([id,name,fill]) => ({ id, name, fill }));
-
-export const CP_ITEMS = {
-  headphones: { id: "headphones", namePt: "Fones de ouvido", nameEn: "Headphones", slot: "head" },
-  beanie: { id: "beanie", namePt: "Touca Azul", nameEn: "Blue Toque", slot: "head" },
-  shades: { id: "shades", namePt: "Óculos Escuros", nameEn: "Cool Shades", slot: "face" },
-  clapper: { id: "clapper", namePt: "Claquete", nameEn: "Clapperboard", slot: "hand" },
-};
+import audio from "./audio.json" with { type: "json" };
+import { colors } from "../data/visitorWardrobe.js";
 
 export const FPS = 24;
-export const actionLength = { wave: sequences[25].length, throw: sequences[27].length };
+const special = { gong: audio.props.gong.frame, cowbell: audio.props.cowbell.frame };
+export const actionLength = {
+  wave: sequences[25].length, throw: sequences[27].length,
+  gong: sequences[special.gong].length, cowbell: sequences[special.cowbell].length,
+};
+// The two secret actions in secret_frames.json require every other slot to be empty.
+export function equippedAction(action, items) {
+  if (items.length === 1) {
+    if (items[0] === "gong" && action === "dance") return "gong";
+    if (items[0] === "cowbell" && action === "wave") return "cowbell";
+  }
+  return action;
+}
+
 export function frameFor(state, dir, tick) {
   const direction = DIRS.indexOf(dir) + 1;
-  const id = { walk: direction + 8, sit: direction + 16, wave: 25, dance: 26,
+  const id = special[state] ?? { walk: direction + 8, sit: direction + 16, wave: 25, dance: 26,
     throw: 26 + Math.round(direction / 2) }[state] ?? direction;
   const sequence = sequences[id];
   return sequence[tick % sequence.length];
@@ -30,26 +30,40 @@ const base = "/media/penguin/";
 const images = {};
 let frames;
 const loading = new Set();
+const clothesCache = new Set();
 async function loadSheet(key) {
   loading.add(key);
   const image = new Image();
-  image.src = base + key + ".png";
-  await image.decode();
+  const clothing = /^\d+$/.test(key);
+  const path = base + (clothing ? "clothes/" : "") + key;
+  image.src = path + ".png";
+  const [, poses] = await Promise.all([image.decode(), clothing ? fetch(path+".json").then(r=>r.json()) : null]);
+  if (clothing) {
+    frames[key] = poses;
+    clothesCache.add(key);
+    // Keep at most two full outfits decoded. Worn items are refreshed in layer().
+    if (clothesCache.size > 12) {
+      const oldest = clothesCache.values().next().value;
+      clothesCache.delete(oldest);
+      delete images[oldest];
+      delete frames[oldest];
+    }
+  }
   images[key] = image;
   loading.delete(key);
 }
 const spritesReady = Promise.all([
   fetch(base + "frames.json").then(r => r.json()).then(data => { frames = data; }),
-  loadSheet("player"), loadSheet("base"), loadSheet("headphones"),
+  loadSheet("player"), loadSheet("base"), loadSheet("reindeer"),
 ]);
 spritesReady.catch(error => console.error("Erro nos sprites do pinguim", error));
 
 // Only cache the small tinted body crops, not a full texture per color.
 const tinted = new Map();
-function bodyFor(key, color) {
+function bodyFor(sheet, key, color) {
   const id = color + key;
   if (tinted.has(id)) return tinted.get(id);
-  const [x,y,w,h] = frames.player[key];
+  const [x,y,w,h] = frames[sheet][key];
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -57,9 +71,9 @@ function bodyFor(key, color) {
   ctx.fillStyle = color;
   ctx.fillRect(0,0,w,h);
   ctx.globalCompositeOperation = "multiply";
-  ctx.drawImage(images.player,x,y,w,h,0,0,w,h);
+  ctx.drawImage(images[sheet],x,y,w,h,0,0,w,h);
   ctx.globalCompositeOperation = "destination-atop";
-  ctx.drawImage(images.player,x,y,w,h,0,0,w,h);
+  ctx.drawImage(images[sheet],x,y,w,h,0,0,w,h);
   if (tinted.size >= 420) tinted.delete(tinted.keys().next().value);
   tinted.set(id,canvas);
   return canvas;
@@ -67,14 +81,24 @@ function bodyFor(key, color) {
 
 export function drawPenguin(ctx, p, tick = 0) {
   if (!frames || !images.player || !images.base) return;
-  const frame = frameFor(p.state, p.dir, tick);
-  const color = CP_COLORS.find(c => c.id === p.colorId) ?? CP_COLORS[0];
+  const solo = p.items?.length === 1 ? p.items[0] : null;
+  if (special[solo]) {
+    const sheet = solo + "Action";
+    if (!images[sheet] && !loading.has(sheet)) loadSheet(sheet).catch(console.error);
+  }
+  const active = special[p.state] && solo === p.state && images[solo + "Action"];
+  const sheet = active ? solo + "Action" : "player";
+  const frame = special[p.state] && !active ? "1_1" : frameFor(p.state, p.dir, tick);
+  const color = colors.find(c => c.key === p.colorId) ?? colors[0];
   function layer(sheet, key) {
     if (!images[sheet]) {
       if (!loading.has(sheet)) loadSheet(sheet).catch(error => console.error(sheet, error));
       return;
     }
-    const [x,y,w,h,dx,dy] = frames[sheet][key];
+    if (clothesCache.delete(sheet)) clothesCache.add(sheet);
+    const pose = frames[sheet]?.[key];
+    if (!pose) return;
+    const [x,y,w,h,dx,dy] = pose;
     ctx.drawImage(images[sheet],x,y,w,h,dx,dy,w,h);
   }
   ctx.save();
@@ -83,12 +107,18 @@ export function drawPenguin(ctx, p, tick = 0) {
   layer("base","shadow");
   if (p.isPlayer || p.selected) layer("base","ring");
   const body = "body/" + frame;
-  ctx.drawImage(bodyFor(body,color.fill),frames.player[body][4],frames.player[body][5]);
-  layer("player","penguin/" + frame);
-  for (const item of ["clapper","shades","headphones","beanie"]) {
-    // The clapboard has no hand tracking for these actions.
-    if (item === "clapper" && (p.state === "dance" || p.state === "throw")) continue;
-    if (p.items?.includes(item)) layer(item,frame);
+  ctx.drawImage(bodyFor(sheet,body,color.fill),frames[sheet][body][4],frames[sheet][body][5]);
+  layer(sheet,"penguin/" + frame);
+  // Item 4145, front pose, trimmed at (160, 157) on a 400px square.
+  if (frame === "1_1" && p.items?.includes("reindeer") && images.reindeer) {
+    ctx.drawImage(images.reindeer, -40, -43);
+  }
+  for (const item of p.items ?? []) {
+    if (item === "reindeer") continue;
+    // Props placed on the floor during a dance or throw have one static pose.
+    const poses = frames[item];
+    const staticPose = poses && !poses[frame] && !poses[frame.replace(/_\d+$/, "_2")];
+    layer(item,staticPose ? frame.replace(/_\d+$/, "_1") : frame);
   }
   if (p.name) {
     ctx.font = 'bold 15px Arial, sans-serif';

@@ -127,23 +127,13 @@
   }
 }
 
-/* The photo and inventory use separate panels so the avatar stays visible. */
-.rob-card {
-  position:absolute; z-index:45; width:clamp(150px,38cqw,244px); aspect-ratio:464/648;
-  background:url(/media/ui/card-bg-player.png) center/100% 100% no-repeat;
-  color:white; filter:drop-shadow(0 4px 6px #00244966);
-  left:clamp(4px,var(--card-x),100cqw - 412px);
-  top:clamp(4px,var(--card-y),62cqw - 345px);
-}
-.rob-header { position:absolute; inset:0 0 auto; height:18%; display:grid; place-items:end center; font:bold 21px var(--font-display); padding-bottom:2%; cursor:grab; touch-action:none; }
 .atlas-close { position:absolute; z-index:2; top:6%; right:3%; width:28px; height:28px; display:grid; place-items:center; background:url(/media/ui/grey-button.png) center/contain no-repeat; cursor:pointer; }
 .atlas-close svg { width:17px; height:17px; color:#414b57; stroke-width:4; }
 .atlas-close:hover { filter:brightness(1.16); }
 .rob-photo { position:absolute; inset:18% 5.6% 19%; background:url(/media/ui/card-photo.png) center/100% 100%; border-radius:6%; overflow:hidden; pointer-events:none; }
 .rob-photo img,.rob-body { position:absolute; width:144%; max-width:none; height:144%; left:-22%; top:-25%; }
 .rob-body { mask:url(/media/ui/paperdoll-body.png) center/contain no-repeat; background-image:url(/media/ui/paperdoll-body.png); background-size:contain; background-blend-mode:multiply; }
-.rob-buttons { position:absolute; inset:81% 0 0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; }
-.rob-items { position:absolute; left:99%; width:158px; top:14%; max-height:84%; overflow:auto; border:3px solid white; border-left:0; border-radius:0 16px 16px 0; background:#00559e; padding:10px; }
+
 .island-overlay { position:absolute; inset:0; z-index:50; display:grid; place-items:center; background:#001e4499; }
 .island-map { position:relative; width:min(88cqw,980px); aspect-ratio:1040/710; background:url(/media/ui/island.png) center/contain no-repeat; filter:drop-shadow(0 5px 8px #00335e80); }
 .island-map h2 { position:absolute; left:4%; top:5%; color:#003c75; font:bold clamp(12px,2.5cqw,30px) var(--font-display); text-shadow:0 2px white; }
@@ -154,20 +144,7 @@
 .island-map nav button { cursor:pointer; background:#0077bf; border:2px solid white; border-radius:30px; padding:.45em .95em; font:bold clamp(10px,1.65cqw,20px) var(--font-display); color:white; box-shadow:0 2px #003465; }
 .island-map nav button:is(:hover,[aria-current]) { background:#ffd539; color:#003366; }
 @container (max-width:660px) {
-  .rob-card { width:min(39cqw,212px); left:3%!important; top:3%!important; }
-  .rob-header { font-size:14px; }
-  .rob-items { width:46cqw; top:6%; max-height:94%; padding:5px; }
-  .rob-items .grid-cols-1 { grid-template-columns:repeat(2,1fr); }
-  .rob-items .grid-cols-1 button { padding:4px 2px; text-align:center; white-space:normal; line-height:1.05; }
-  .rob-buttons span { display:none; }
-  .rob-buttons > div { transform:scale(.72); }
   .island-map nav button { padding:.35em .5em; }
-}
-@container (max-width:400px) {
-  .rob-items .grid-cols-5 button { height:18px; }
-  .rob-items .grid-cols-5 { gap:3px; }
-  .rob-items .grid-cols-1 button { padding:2px; }
-  .rob-items .mt-2 { margin-top:4px; }
 }
 
 .portfolio-stage {

@@ -1,0 +1,54 @@
+.island-reader {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  padding:0;
+  border:0;
+  width:100vw;
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  background:transparent;
+  overflow:auto;
+}
+.island-reader[open] { display:flex; }
+.island-reader::backdrop { background:#001e443d; }
+.island-reader > .guide {
+  position:relative;
+  container-type:inline-size;
+  margin:auto;
+  flex:none;
+  background:transparent;
+}
+.reader-mail { width:min(89vw,122dvh,1140px); left:2%; }
+.reader-books { width:min(96vw,133dvh,1180px); }
+.reader-books .catalog-book { --fold-pixel:calc(39cqw / 600); }
+/* Leave room for the full width of the unfolded corner. */
+.reader-books .catalog-cover svg { width:93%; left:.75%; translate:0 4%; }
+.reader-books .cover-controls { position:absolute; inset:0; }
+.reader-books .cover-close {
+  position:absolute;
+  pointer-events:auto;
+  top:1%;
+  right:4%;
+  width:max(36px,12%);
+  height:max(40px,17%);
+}
+.reader-books [data-cover] .page-corner {
+  right:4.1%;
+  bottom:5.2%;
+}
+.reader-books [data-cover]:is(:focus-visible,:active) .page-corner img:first-child { display:none; }
+.reader-books [data-cover]:is(:focus-visible,:active) .page-corner img:last-child { display:block; }
+@media (hover:hover) {
+  .reader-books [data-cover]:hover .page-corner img:first-child { display:none; }
+  .reader-books [data-cover]:hover .page-corner img:last-child { display:block; }
+}
+@media (max-width:720px) and (orientation:portrait) {
+  .reader-books .catalog-book { --fold-pixel:calc(44cqw / 600); }
+  .reader-books .project-catalog:not([data-format]) { aspect-ratio:1.12; }
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .reader-books { width:min(94vw,119dvh); }
+  .reader-mail { width:min(89vw,130dvh); }
+}

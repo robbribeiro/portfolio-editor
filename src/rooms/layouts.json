@@ -35,14 +35,20 @@
         "x": 449,
         "y": 305,
         "ox": 0,
-        "oy": 0
+        "oy": 0,
+        "hit": "door-cafe",
+        "pixel": true,
+        "hover": "door-cafe"
       },
       {
         "frame": "gift_door",
         "x": 995,
         "y": 294,
         "ox": 0,
-        "oy": 0
+        "oy": 0,
+        "hit": "door-loja",
+        "pixel": true,
+        "hover": "door-loja"
       },
       {
         "frame": "canopy",
@@ -50,7 +56,8 @@
         "y": 464,
         "ox": 0.49606299212598426,
         "oy": 0.9403669724770642,
-        "depthY": 464
+        "depthY": 464,
+        "hit": "door-club"
       },
       {
         "frame": "canopy_lights0001",
@@ -59,8 +66,9 @@
         "ox": 0,
         "oy": 7.142857142857143,
         "depthY": 548,
+        "count": 57,
         "hover": "door-club",
-        "count": 57
+        "hidden": true
       },
       {
         "frame": "canopy_stars",
@@ -71,20 +79,22 @@
         "depthY": 548
       },
       {
-        "frame": "disco_lights0001",
+        "frame": "disco_lights0007",
         "x": 766,
         "y": 332,
         "ox": 0,
         "oy": 0,
+        "count": 57,
         "hover": "door-club",
-        "count": 57
+        "hidden": true
       },
       {
         "frame": "disco",
         "x": 648,
         "y": 229,
         "ox": 0,
-        "oy": 0
+        "oy": 0,
+        "hover": "door-club"
       },
       {
         "frame": "lights0001",
@@ -92,7 +102,8 @@
         "y": -75,
         "ox": 0,
         "oy": 0,
-        "count": 69
+        "count": 69,
+        "delay": 1
       },
       {
         "frame": "box_1",
@@ -151,6 +162,7 @@
         "depthY": 575
       }
     ],
+    "zones": [],
     "obstacles": [
       [
         [
@@ -511,7 +523,30 @@
         "x": 947,
         "y": 146,
         "ox": 0,
-        "oy": 0
+        "oy": 0,
+        "hit": "cafe-chalkboard",
+        "pixel": true,
+        "toggle": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            1
+          ]
+        ],
+        "count": 12
       },
       {
         "frame": "machine_1",
@@ -548,7 +583,10 @@
         "y": 643,
         "ox": 0.3411764705882353,
         "oy": 0.5528455284552846,
-        "depthY": 643
+        "depthY": 643,
+        "hit": "beans",
+        "pixel": true,
+        "hover": "beans"
       },
       {
         "frame": "lamp_2",
@@ -562,16 +600,22 @@
         "x": 1203,
         "y": 328,
         "ox": 0,
-        "oy": 0
+        "oy": 0,
+        "hit": "stairs",
+        "hover": "stairs"
       },
       {
         "frame": "door",
         "x": 724,
         "y": 135,
         "ox": 0,
-        "oy": 0
+        "oy": 0,
+        "hit": "exit-cafe",
+        "pixel": true,
+        "hover": "exit-cafe"
       }
     ],
+    "zones": [],
     "obstacles": [
       [
         [
@@ -902,7 +946,11 @@
         "x": 154,
         "y": 440,
         "ox": 0.5,
-        "oy": 0.5016722408026756
+        "oy": 0.5016722408026756,
+        "hit": "exit-club",
+        "count": 5,
+        "hover": "exit-club",
+        "once": true
       },
       {
         "frame": "door/frame",
@@ -924,7 +972,9 @@
         "x": 1361,
         "y": 433,
         "ox": 0.5026455026455027,
-        "oy": 0.5010141987829615
+        "oy": 0.5010141987829615,
+        "hit": "stairs",
+        "hover": "stairs"
       },
       {
         "frame": "speaker_4",
@@ -940,7 +990,10 @@
         "y": 536.0000492633916,
         "ox": 0.5,
         "oy": 0.7933884297520661,
-        "depthY": 735.5295257801258
+        "depthY": 735.5295257801258,
+        "count": 216,
+        "hover": "puffle",
+        "idleCount": 187
       },
       {
         "frame": "speaker_10001",
@@ -959,7 +1012,9 @@
         "ox": 0.5,
         "oy": 0.4236453201970443,
         "depthY": 418.96573398979467,
-        "flip": true
+        "flip": true,
+        "hit": "boiler",
+        "hover": "boiler"
       },
       {
         "frame": "dj/speaker",
@@ -975,7 +1030,10 @@
         "y": 266,
         "ox": 0.5,
         "oy": 0.5061728395061729,
-        "depthY": 305.10866987575673
+        "depthY": 305.10866987575673,
+        "count": 2,
+        "hover": "dj-booth",
+        "delay": 250
       },
       {
         "frame": "dj/mixer/wave/green",
@@ -991,7 +1049,10 @@
         "y": 352.0371580227643,
         "ox": 0.5,
         "oy": 0.5,
-        "depthY": 340.0371580227643
+        "depthY": 340.0371580227643,
+        "count": 41,
+        "hover": "dj-booth",
+        "intro": 20
       },
       {
         "frame": "dj/mixer/mixer",
@@ -1007,7 +1068,9 @@
         "y": 336,
         "ox": 0.5027027027027027,
         "oy": 0.5128205128205128,
-        "depthY": 340.0371580227643
+        "depthY": 340.0371580227643,
+        "count": 23,
+        "hover": "dj-booth"
       },
       {
         "frame": "dj/mixer/tables/tables0001",
@@ -1015,7 +1078,9 @@
         "y": 333,
         "ox": 0.5,
         "oy": 0.5161290322580645,
-        "depthY": 340.0371580227643
+        "depthY": 340.0371580227643,
+        "count": 6,
+        "hover": "dj-booth"
       },
       {
         "frame": "dj/mixer/lights/lights0001",
@@ -1023,7 +1088,9 @@
         "y": 320,
         "ox": 0.5,
         "oy": 0.5,
-        "depthY": 340.0371580227643
+        "depthY": 340.0371580227643,
+        "count": 23,
+        "hover": "dj-booth"
       },
       {
         "frame": "dj/mixer/slider/slider0001",
@@ -1031,7 +1098,9 @@
         "y": 320,
         "ox": 0.5,
         "oy": 0.5,
-        "depthY": 340.0371580227643
+        "depthY": 340.0371580227643,
+        "count": 23,
+        "hover": "dj-booth"
       },
       {
         "frame": "dj/wires",
@@ -1047,7 +1116,9 @@
         "y": 251.99999699793875,
         "ox": 0.5135135135135135,
         "oy": 0.5,
-        "depthY": 310.6122881275866
+        "depthY": 310.6122881275866,
+        "count": 30,
+        "hover": "dj-booth"
       },
       {
         "frame": "dj/box/box",
@@ -1055,7 +1126,8 @@
         "y": 312.99999699793875,
         "ox": 0.5,
         "oy": 0.75,
-        "depthY": 310.6122881275866
+        "depthY": 310.6122881275866,
+        "hit": "dj-booth"
       },
       {
         "frame": "dj/box/sliders/sliders0001",
@@ -1063,7 +1135,10 @@
         "y": 312.99999699793875,
         "ox": 0.5,
         "oy": 0.5151515151515151,
-        "depthY": 310.6122881275866
+        "depthY": 310.6122881275866,
+        "count": 37,
+        "hover": "dj-booth",
+        "intro": 16
       },
       {
         "frame": "dj/box/lights/lights0001",
@@ -1071,7 +1146,9 @@
         "y": 265.99999699793875,
         "ox": 0.5,
         "oy": 0.5072463768115942,
-        "depthY": 310.6122881275866
+        "depthY": 310.6122881275866,
+        "count": 30,
+        "hover": "dj-booth"
       },
       {
         "frame": "dj/box/headphones/front0001",
@@ -1079,7 +1156,18 @@
         "y": 239.99999699793875,
         "ox": 0.5,
         "oy": 0.509090909090909,
-        "depthY": 310.6122881275866
+        "depthY": 310.6122881275866,
+        "count": 30,
+        "hover": "dj-booth"
+      }
+    ],
+    "zones": [
+      {
+        "target": "puffle",
+        "x": 1134,
+        "y": 512,
+        "w": 60,
+        "h": 50
       }
     ],
     "obstacles": [
@@ -1241,14 +1329,23 @@
         "x": 1028,
         "y": 132,
         "ox": 0,
-        "oy": 0
+        "oy": 0,
+        "hit": "exit-loja",
+        "pixel": true,
+        "hover": "exit-loja"
       },
       {
         "frame": "speaker/speaker0003",
         "x": -2,
         "y": 175,
         "ox": 0,
-        "oy": 0
+        "oy": 0,
+        "hit": "speaker",
+        "pixel": true,
+        "count": 30,
+        "hover": "speaker",
+        "once": true,
+        "finish": true
       },
       {
         "frame": "counter",
@@ -1264,7 +1361,11 @@
         "y": 486.0000095417305,
         "ox": 0,
         "oy": 0,
-        "depthY": 663.5011002882876
+        "depthY": 663.5011002882876,
+        "count": 55,
+        "hover": "phone",
+        "once": true,
+        "finish": true
       },
       {
         "frame": "register/register0001",
@@ -1272,7 +1373,36 @@
         "y": 374.0000095417305,
         "ox": 0,
         "oy": 0,
-        "depthY": 663.5011002882876
+        "depthY": 663.5011002882876,
+        "count": 35,
+        "hover": "register",
+        "once": true,
+        "finish": true
+      },
+      {
+        "frame": "catalog",
+        "x": 1340,
+        "y": 1055,
+        "ox": 0,
+        "oy": 2,
+        "depthY": 1055,
+        "hover": "shop-catalog"
+      }
+    ],
+    "zones": [
+      {
+        "target": "register",
+        "x": 1237,
+        "y": 417,
+        "w": 110,
+        "h": 100
+      },
+      {
+        "target": "phone",
+        "x": 1390.5,
+        "y": 511,
+        "w": 75,
+        "h": 60
       }
     ],
     "obstacles": [

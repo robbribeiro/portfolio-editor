@@ -1,5 +1,4 @@
 import { Volume2, VolumeX } from "lucide-react";
-import { sfx } from "../utils/sfx";
 import "./GameDock.css";
 
 const emotes = [1,2,13,3,4,18,5,6,29,7,8,24,9,10,26,11,28,17,30,12,16];
@@ -26,7 +25,6 @@ export default function GameDock({
   const pt = lang === "pt";
   const chat = pt ? "Digite para falar..." : "Type to chat...";
   function select(next = null) {
-    sfx.playClick();
     setMenu(next === menu ? null : next);
     setSnowballMode(false);
   }
@@ -50,6 +48,9 @@ export default function GameDock({
                 <img src={art("emotes-"+id+"-small")} alt="" />
               </button>
             ))}
+            <button type="button" className="touch-emote" aria-label={pt ? "Pum" : "Toot"} onClick={() => sendEmote(19)}>
+              <img src={art("emotes-19")} alt="" />
+            </button>
           </div>
         )}
       </div>
@@ -75,7 +76,6 @@ export default function GameDock({
       </div>
       <DockButton icon="snowball-icon" label={pt ? "Bola de neve (T)" : "Snowball (T)"}
         active={snowballMode} onClick={() => {
-          sfx.playClick();
           setMenu(null);
           setSnowballMode(v => !v);
         }} />
@@ -84,7 +84,7 @@ export default function GameDock({
           onFocus={() => setMenu(null)} onChange={e => setChatText(e.target.value)} />
         <DockButton submit icon="chat-icon" label={pt ? "Enviar" : "Send"} />
       </form>
-      <DockButton icon="badge-member" label="Player Card (ROB)" active={playerCardOpen}
+      <DockButton icon="badge-member" label={pt ? "Meu pinguim" : "My penguin"} active={playerCardOpen}
         onClick={() => { select(); setPlayerCardOpen(v => !v); }} />
       <DockButton icon="igloo-icon" label={scene === "plaza" ? t.mapBtn : t.backToPlaza}
         onClick={() => { select(); scene === "plaza" ? onOpenOverlay("map") : onChangeScene("plaza"); }} />

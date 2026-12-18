@@ -1,24 +1,36 @@
-import layouts from "../rooms/layouts.json";
+import layouts from "../rooms/layouts.json" with { type: "json" };
 
 export const roomArt = new Map();
 const pending = new Set();
 export const failedRooms = new Set();
 
-const doorIds = {
-  coffee_door: "door-cafe", gift_door: "door-loja", disco: "door-club",
-  "door/door0001": "exit-club",
-};
+// Build the alpha hit area once from the unscaled sprite, not the rendered
+// canvas (which may contain other layers, text or a penguin).
+function hitArea(layer, sprite) {
+  const { image, frame, spriteSourceSize: trim, sourceSize: size } = sprite;
+  const x = Math.round(layer.x - size.w * layer.ox);
+  const y = Math.round(layer.y - size.h * layer.oy);
+  if (!layer.pixel) return (px, py) => px >= x && px < x + size.w && py >= y && py < y + size.h;
+  const canvas = document.createElement("canvas");
+  canvas.width = frame.w;
+  canvas.height = frame.h;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(image, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
+  const pixels = ctx.getImageData(0, 0, frame.w, frame.h).data;
+  return (px, py) => {
+    const u = Math.floor(px - x - trim.x);
+    const v = Math.floor(py - y - trim.y);
+    return u >= 0 && v >= 0 && u < frame.w && v < frame.h && pixels[4 * (v * frame.w + u) + 3] > 0;
+  };
+}
 
-function prepareLayer(layer, frames, room) {
-  const door = layer.frame === "door" ? (room === "shop" ? "exit-loja" : "exit-cafe") : doorIds[layer.frame];
-  const animated = door === "exit-club";
-  let progress = 0, lastTick = 0;
-  if (animated) layer = { ...layer, count: 5 };
-  const sequence = Array.from({ length: layer.count ?? (door ? 2 : 1) }, (_, index) => {
+function prepareLayer(layer, frames) {
+  const sequence = Array.from({ length: layer.count ?? (layer.hover ? 2 : 1) }, (_, index) => {
     const name = layer.count
       ? layer.frame.slice(0,-4) + String(index + 1).padStart(4,"0")
       : layer.frame + (index ? "-hover" : "");
-    if (layer.hover && !frames.has(name)) return null;
+    // The two Town light tracks intentionally omit unlit frames.
+    if (layer.hidden && !frames.has(name)) return null;
     const { image, frame, spriteSourceSize: trim, sourceSize: size } = frames.get(name);
     const x = layer.x - size.w * layer.ox;
     const y = layer.y - size.h * layer.oy;
@@ -26,31 +38,18 @@ function prepareLayer(layer, frames, room) {
       Math.round(layer.flip ? -x - size.w + trim.x : x + trim.x),
       Math.round(y + trim.y), frame.w, frame.h];
   });
-  let started = null;
   return {
     depthY: layer.depthY,
-    draw(ctx, tick, active) {
+    target: layer.hit,
+    contains: layer.hit && hitArea(layer, frames.get(layer.frame)),
+    draw(ctx, motion) {
+      const args = sequence[motion.index(layer)];
+      if (!args) return;
       if (layer.flip) {
         ctx.save();
         ctx.scale(-1, 1);
       }
-      let index = tick % sequence.length;
-      if (layer.hover) {
-        if (active !== layer.hover) {
-          started = null;
-          return;
-        }
-        started ??= tick;
-        index = (tick - started) % sequence.length;
-        if (!sequence[index]) return;
-      }
-      if (door) {
-        const delta = Math.min(1, tick - lastTick);
-        lastTick = tick;
-        progress = animated ? Math.max(0, Math.min(4, progress + (active === door ? delta : -delta))) : Number(active === door);
-        index = progress;
-      }
-      ctx.drawImage(...sequence[index]);
+      ctx.drawImage(...args);
       if (layer.flip) ctx.restore();
     },
   };
@@ -72,19 +71,23 @@ export async function loadRoomArt(name) {
       await image.decode();
       for (const frame of texture.frames) frames.set(frame.filename, { ...frame, image });
     }));
-    const layers = layouts[name].layers.map(layer => prepareLayer(layer, frames, name));
-    const background = layers.filter(layer => layer.depthY == null);
-    const props = layers.filter(layer => layer.depthY != null);
-    let activeDoor;
+    const { layers, zones } = layouts[name];
+    const prepared = layers.map(layer => prepareLayer(layer, frames));
+    const background = prepared.filter(layer => layer.depthY == null);
+    const props = prepared.filter(layer => layer.depthY != null);
+    const targets = prepared.filter(layer => layer.target).reverse();
     roomArt.set(name, {
-      drawBackground(ctx, now, active) {
-        const tick = Math.floor(now * 0.012);
-        activeDoor = active;
-        for (const layer of background) layer.draw(ctx, tick, active);
+      hitTest(x, y) {
+        for (const zone of zones) {
+          if (x >= zone.x && y >= zone.y && x < zone.x + zone.w && y < zone.y + zone.h) return zone.target;
+        }
+        return targets.find(layer => layer.contains(x, y))?.target;
       },
-      props(ctx, now) {
-        const tick = Math.floor(now * 0.012);
-        return props.map(layer => ({ depthY: layer.depthY, draw: () => layer.draw(ctx, tick, activeDoor) }));
+      drawBackground(ctx, motion) {
+        for (const layer of background) layer.draw(ctx, motion);
+      },
+      props(ctx, motion) {
+        return props.map(layer => ({ depthY: layer.depthY, draw: () => layer.draw(ctx, motion) }));
       },
     });
   } catch (error) {

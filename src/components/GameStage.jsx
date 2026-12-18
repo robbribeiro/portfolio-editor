@@ -1,23 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { failedRooms, loadRoomArt, roomArt } from "../engine/roomArt.js";
+import { RoomMotion } from "../engine/roomMotion.js";
 import { ArrowLeft, Clapperboard, Coffee, Mail, BookOpen, Wrench, Copy, Trash2 } from "lucide-react";
 import GameDock from "./GameDock";
 import { ROOMS, VIRTUAL_H, VIRTUAL_W } from "../rooms/roomsConfig";
 import { angleToDir, walkRoute, pointInPolygon } from "../engine/geometry";
-import { drawPenguin, FPS, actionLength } from "../engine/drawPenguin";
+import { drawPenguin, FPS, actionLength, equippedAction } from "../engine/drawPenguin";
 import DraggablePlayerCard, { Portrait } from "./DraggablePlayerCard";
 import { HERO_PHRASES } from "../data/portfolio";
 import { sfx } from "../utils/sfx";
+import audio from "../engine/audio.json";
 
 const sprites = new Map();
-function drawSprite(ctx, key, x, y) {
+function drawSprite(ctx, key, x, y, width) {
   if (!sprites.has(key)) {
     const img = new Image();
     img.src = "/media/ui/" + key + ".png";
     sprites.set(key, img);
   }
   const img = sprites.get(key);
-  if (img.naturalWidth) ctx.drawImage(img, Math.round(x-img.width/2), Math.round(y-img.height/2));
+  if (!img.naturalWidth) return;
+  const w = width ?? img.width;
+  const h = w * img.height / img.width;
+  ctx.drawImage(img, Math.round(x-w/2), Math.round(y-h/2), w, h);
 }
 
 export default function GameStage({
@@ -37,10 +42,12 @@ export default function GameStage({
   children,
 }) {
   const room = ROOMS[scene] || ROOMS.plaza;
-
+  const roomMotion = useMemo(() => new RoomMotion(room.atlas), [room]);
 
   const canvasRef = useRef(null);
   const chatInputRef = useRef(null);
+  const visited = useRef(new Set());
+  useEffect(() => { visited.current.add(scene); }, [scene]);
 
 
   // Live mutable game state for 60fps canvas loop (zero React re-render lag!)
@@ -50,26 +57,18 @@ export default function GameStage({
     tx: null,
     ty: null,
     dir: "S",
-    state: "idle", // idle | walk | sit | wave | dance | throw
+    state: "idle", // idle | walk | sit | wave | dance | throw | gong | cowbell
     animTick: 0,
     mouseX: 800,
     mouseY: 650,
     pendingOverlay: null,
     pendingRoom: null,
-    clickRing: null, // { x, y, until }
     bubble: "",
     bubbleUntil: 0,
     emote: "",
     emoteUntil: 0,
     snowballs: [], // { sx, sy, tx, ty, t, dur }
     splats: [], // { x, y, until }
-    flakes: Array.from({ length: 55 }, () => ({
-      x: Math.random() * VIRTUAL_W,
-      y: Math.random() * VIRTUAL_H,
-      r: 2 + Math.random() * 2.8,
-      vy: 35 + Math.random() * 55,
-      vx: -18 + Math.random() * 36,
-    })),
   });
 
   const playerLookRef = useRef(playerLook);
@@ -85,9 +84,7 @@ export default function GameStage({
   const snowballModeRef = useRef(snowballMode);
   snowballModeRef.current = snowballMode;
 
-  const [hoverLabel, setHoverLabel] = useState(null); // { text, xPct, yPct }
-  const hoveredDoor = useRef(null);
-  hoveredDoor.current = hoverLabel?.door;
+  const [overTarget, setOverTarget] = useState(false);
   const [editorMode, setEditorMode] = useState(false);
   const editorModeRef = useRef(editorMode);
   editorModeRef.current = editorMode;
@@ -101,8 +98,12 @@ export default function GameStage({
     setMenu(null);
     setPlayerCardOpen(false);
     setSnowballMode(false);
-    setHoverLabel(null);
-  }, [scene, hasOverlay]);
+  }, [roomMotion, hasOverlay]);
+
+  useEffect(() => {
+    setOverTarget(false);
+    roomMotion.hover(null);
+  }, [roomMotion, hasOverlay, editorMode]);
 
   // Spawn penguin at door-matched entry point when changing rooms
   useEffect(() => {
@@ -122,19 +123,15 @@ export default function GameStage({
     setEditorPts([]);
   }, [scene, prevScene]);
 
-  // Ambient ROB editor phrase in Town Center when quiet
+  const robSpeech = useRef({});
   useEffect(() => {
     if (scene !== "plaza") return;
     const list = HERO_PHRASES[lang] || HERO_PHRASES.pt;
-    const g = gameRef.current;
-    g.bubble = list[0];
-    g.bubbleUntil = performance.now() + 5200;
+    robSpeech.current = { text: list[0], until: performance.now() + 5200 };
     let idx = 0;
     const id = setInterval(() => {
-      if (performance.now() < g.bubbleUntil) return;
       idx = (idx + 1) % list.length;
-      g.bubble = list[idx];
-      g.bubbleUntil = performance.now() + 4200;
+      robSpeech.current = { text: list[idx], until: performance.now() + 4200 };
     }, 6000);
     return () => clearInterval(id);
   }, [scene, lang]);
@@ -142,6 +139,10 @@ export default function GameStage({
   useEffect(() => {
     loadRoomArt(room.atlas);
   }, [room.atlas]);
+
+  useEffect(() => {
+    if (sfxEnabled) return sfx.enter(room.atlas);
+  }, [room.atlas, sfxEnabled]);
 
   // Trigger penguin action (wave, dance, sit)
   const triggerAction = (act, direction) => {
@@ -153,16 +154,18 @@ export default function GameStage({
     g.pendingOverlay = null;
     g.pendingRoom = null;
     g.animTick = 0;
+    const items = playerLookRef.current.items;
+    const action = equippedAction(act, items);
     if (act === "sit") {
       g.state = "sit";
       g.fixedSit = Boolean(direction);
       g.dir = direction ?? angleToDir(g.mouseX - g.px, g.mouseY - g.py);
-    } else if (act === "wave") {
-      g.state = "wave";
+    } else {
+      g.state = action === "dance" && g.state === "dance" ? "idle" : action;
       g.dir = "S";
-    } else if (act === "dance") {
-      g.state = g.state === "dance" ? "idle" : "dance";
-      g.dir = "S";
+      if (action === "wave") {
+        for (const item of items) if (audio.props[item]?.frame === 25) sfx.effect(item);
+      }
     }
   };
 
@@ -185,30 +188,27 @@ export default function GameStage({
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       const k = e.key.toLowerCase();
+      if (e.repeat && ["w", "d", "e", "t"].includes(k)) return;
       if (k === "escape") {
         setMenu(null);
         setSnowballMode(false);
         setPlayerCardOpen(false);
       } else if (k === "d") {
         e.preventDefault();
-        sfx.playClick();
         triggerAction("dance");
       } else if (k === "w") {
         e.preventDefault();
-        sfx.playClick();
         triggerAction("wave");
       } else if (k === "s") {
         e.preventDefault();
-        sfx.playClick();
         triggerAction("sit");
       } else if (k === "t") {
         e.preventDefault();
-        sfx.playClick();
+        if (menu === "emotes") return sendEmote(19);
         setMenu(null);
         setSnowballMode((v) => !v);
       } else if (k === "e") {
         e.preventDefault();
-        sfx.playClick();
         setSnowballMode(false);
         setMenu(v => v === "emotes" ? null : "emotes");
       } else if (e.key.length === 1 && chatInputRef.current && !e.target.closest("button,a,input,textarea,select")) {
@@ -218,7 +218,7 @@ export default function GameStage({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [hasOverlay]);
+  }, [hasOverlay, menu]);
 
   // =====================================================================
   // MAIN 60FPS GAME UPDATE + STEPPED 24FPS SPRITE RENDERER
@@ -251,7 +251,15 @@ export default function GameStage({
       const g = gameRef.current;
 
       // Keep the animation clock on the character across React rerenders.
+      const previousTick = g.animTick;
       g.animTick += dt * FPS;
+      // Item sound cues are 1-based. Even when a frame is skipped, fire just once.
+      const cue = audio.props[g.state]?.start;
+      if (cue) {
+        const items = playerLookRef.current.items;
+        if (items.length !== 1 || items[0] !== g.state) g.state = "idle";
+        else if (previousTick < cue - 1 && g.animTick >= cue - 1) sfx.effect(g.state);
+      }
       if (actionLength[g.state] && g.animTick >= actionLength[g.state]) {
         g.state = "idle";
         g.animTick = 0;
@@ -280,13 +288,7 @@ export default function GameStage({
             if (g.pendingRoom) {
               const nextR = g.pendingRoom;
               g.pendingRoom = null;
-              sfx.playDoor();
               onChangeScene(nextR);
-            } else if (g.pendingOverlay) {
-              const ov = g.pendingOverlay;
-              g.pendingOverlay = null;
-              sfx.playClick();
-              onOpenOverlay(ov);
             }
           }
         } else {
@@ -296,7 +298,6 @@ export default function GameStage({
           g.dir = angleToDir(dx, dy);
           if (g.state !== "walk") g.animTick = 0;
           g.state = "walk";
-          sfx.playStep();
 
           // Check live polygon door triggers as penguin steps into them!
           for (const tr of r.triggers || []) {
@@ -305,7 +306,6 @@ export default function GameStage({
               g.ty = null;
               g.pendingRoom = null;
               g.state = "idle";
-              sfx.playDoor();
               onChangeScene(tr.targetRoom);
               break;
             }
@@ -314,6 +314,12 @@ export default function GameStage({
       } else if ((g.state === "idle" || (g.state === "sit" && !g.fixedSit)) && !hasOverlay) {
         // ICONIC 1:1 MECHANIC: Penguin rotates across 8 directions to follow mouse cursor!
         g.dir = angleToDir(g.mouseX - g.px, g.mouseY - g.py);
+      }
+
+      if (!hasOverlay && g.tx === null && g.pendingOverlay && now >= g.pendingOverlay.readyAt) {
+        const { overlay } = g.pendingOverlay;
+        g.pendingOverlay = null;
+        onOpenOverlay(overlay);
       }
 
       // 2. Update flying parabolic snowballs
@@ -327,24 +333,9 @@ export default function GameStage({
         if (b.t >= b.dur) {
           g.splats.push({ x: b.tx, y: b.ty, until: now + 3500 });
           g.snowballs.splice(i, 1);
-          sfx.playStep();
         }
       }
       g.splats = g.splats.filter((s) => s.until > now);
-
-      // 3. Update outdoor snowflakes
-      if (r.snow && !motion.matches) {
-        for (const fl of g.flakes) {
-          fl.y += fl.vy * dt;
-          fl.x += fl.vx * dt;
-          if (fl.y > VIRTUAL_H + 10) {
-            fl.y = -10;
-            fl.x = Math.random() * VIRTUAL_W;
-          }
-          if (fl.x < -10) fl.x = VIRTUAL_W + 10;
-          if (fl.x > VIRTUAL_W + 10) fl.x = -10;
-        }
-      }
 
       // =====================================================================
       // RENDER 1520 x 960 SCENE
@@ -362,8 +353,9 @@ export default function GameStage({
       // A. Room Background
       const art = roomArt.get(r.atlas);
       if (art) {
-        const door = g.pendingRoom ? r.triggers.find(tr => tr.targetRoom === g.pendingRoom)?.id : hoveredDoor.current;
-        art.drawBackground(ctx, motion.matches ? 0 : now, hasOverlay ? null : door);
+        const door = g.pendingRoom && !hasOverlay && r.triggers.find(tr => tr.targetRoom === g.pendingRoom)?.id;
+        roomMotion.update(now, motion.matches, door);
+        art.drawBackground(ctx, roomMotion);
       } else {
         ctx.fillStyle = "#0b3d70";
         ctx.fillRect(0, 0, VIRTUAL_W, VIRTUAL_H);
@@ -377,33 +369,17 @@ export default function GameStage({
         ctx.restore();
       }
 
-      // C. Floor click target ring & snowball splats
-      if (g.clickRing && g.clickRing.until > now && g.tx !== null) {
-        const alpha = Math.min(1, (g.clickRing.until - now) / 300);
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(g.clickRing.x, g.clickRing.y, 18, 7, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * 0.9})`;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        ctx.restore();
-      }
-
+      // C. Snowball splats
       for (const sp of g.splats) {
         const alpha = Math.min(0.85, (sp.until - now) / 1500);
         ctx.save();
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-        ctx.strokeStyle = `rgba(148, 197, 235, ${alpha})`;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.ellipse(sp.x, sp.y, 14, 6.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.globalAlpha = alpha;
+        drawSprite(ctx, "snowball-ground", sp.x, sp.y);
         ctx.restore();
       }
 
       // D. Y-SORTED RENDER QUEUE (Foreground Props + NPC Penguins + Player Penguin!)
-      const renderables = art ? art.props(ctx, motion.matches ? 0 : now) : [];
+      const renderables = art ? art.props(ctx, roomMotion) : [];
 
       for (const npc of r.npcs || []) {
         const npcScale = 0.84 + (npc.y / VIRTUAL_H) * 0.28;
@@ -420,7 +396,7 @@ export default function GameStage({
                 state: npc.state || "idle",
                 colorId: npc.colorId || "pink",
                 items: npc.items || [],
-                name: npc.name,
+                name: npc.hideName ? null : npc.name,
               },
               Math.floor(now * FPS / 1000)
             );
@@ -442,7 +418,6 @@ export default function GameStage({
               state: g.state,
               colorId: playerLookRef.current.colorId,
               items: playerLookRef.current.items,
-              name: "ROB",
               isPlayer: true,
               selected: playerCardOpenRef.current,
             },
@@ -456,7 +431,9 @@ export default function GameStage({
 
       // E. Speech & Emote Bubbles (always drawn crisp above penguins!)
       for (const npc of r.npcs || []) {
-        const msg = lang === "en" ? npc.bubbleEn : npc.bubblePt;
+        const msg = npc.id === "rob-plaza"
+          ? (now < robSpeech.current.until && robSpeech.current.text)
+          : (lang === "en" ? npc.bubbleEn : npc.bubblePt);
         if (msg) {
           const sc = 0.84 + (npc.y / VIRTUAL_H) * 0.28;
           drawSpeechBubble(ctx, npc.x, npc.y - 96 * sc, msg);
@@ -477,38 +454,16 @@ export default function GameStage({
         const groundY = b.sy + (b.ty - b.sy) * u;
         const arcHeight = b.height * (1 - u) + 4 * u * (1 - u) * b.arc;
 
-        // Shadow on ground
-        ctx.beginPath();
-        ctx.ellipse(cx, groundY, 9, 4, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
-        ctx.fill();
-
-        // Flying snowball
-        ctx.beginPath();
-        ctx.arc(cx, groundY - arcHeight, 9, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = "#1e293b";
-        ctx.stroke();
+        drawSprite(ctx, "snowball-shadow", cx, groundY);
+        drawSprite(ctx, "snowball-ball", cx, groundY - arcHeight);
       }
 
-      // G. Outdoor Snowflakes
-      if (r.snow && !motion.matches) {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-        for (const fl of g.flakes) {
-          ctx.beginPath();
-          ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // H. Classic Snowball Crosshair Reticle
+      // G. Classic Snowball Crosshair Reticle
       if (snowballModeRef.current && !hasOverlay) {
         drawSprite(ctx, "crosshair", g.mouseX, g.mouseY);
       }
 
-      // I. Live F2 Room Builder / Polygon Inspector Overlay!
+      // H. Live F2 Room Builder / Polygon Inspector Overlay!
       if (editorModeRef.current) {
         drawEditorOverlay(ctx, r, editorPtsRef.current, g.mouseX, g.mouseY);
       }
@@ -518,7 +473,7 @@ export default function GameStage({
 
     rafId = requestAnimationFrame(loop);
     return () => { observer.disconnect(); cancelAnimationFrame(rafId); };
-  }, [scene, hasOverlay, lang, t, onChangeScene, onOpenOverlay]);
+  }, [scene, roomMotion, hasOverlay, lang, t, onChangeScene, onOpenOverlay]);
 
   // Convert DOM client (x, y) to 1520 x 960 virtual coordinates
   const toVirtual = (clientX, clientY) => {
@@ -531,9 +486,9 @@ export default function GameStage({
     };
   };
 
-  const findHitObject = (vx, vy) => {
+  const findHitObject = (vx, vy, touch = false) => {
     const g = gameRef.current;
-    // 1. Check ROB Penguin
+    // 1. Check the visitor's penguin
     const pScale = 0.84 + (g.py / VIRTUAL_H) * 0.28;
     if (Math.abs(vx - g.px) < 39 * pScale && vy <= g.py + 15 && vy >= g.py - 95 * pScale) {
       return { kind: "player" };
@@ -541,25 +496,26 @@ export default function GameStage({
     // 2. Check NPCs
     for (const npc of room.npcs || []) {
       const sc = 0.84 + (npc.y / VIRTUAL_H) * 0.28;
-      if (Math.abs(vx - npc.x) < 39 * sc && vy <= npc.y + 15 && vy >= npc.y - 95 * sc) {
+      if (Math.abs(vx - npc.x) < 39 * sc && vy <= (npc.hitBottom ?? npc.y + 15) && vy >= npc.y - 95 * sc) {
         return { kind: "npc", npc };
       }
     }
-    // 3. Check Door Triggers
+    // Keep the larger portfolio targets on touch screens and on the club sign.
+    const art = roomArt.get(room.atlas);
+    const effect = art?.hitTest(vx, vy);
+    const inside = b => b && vx >= b.x && vx <= b.x + b.w && vy >= b.y && vy <= b.y + b.h;
     for (const tr of room.triggers || []) {
-      const b = tr.hitBox;
-      if (b && vx >= b.x && vx <= b.x + b.w && vy >= b.y && vy <= b.y + b.h) {
-        return { kind: "trigger", tr };
+      if (effect === tr.id || ((!art || touch || tr.id === "door-club") && inside(tr.hitBox))) {
+        return { kind: "trigger", tr, effect: tr.id };
       }
     }
-    // 4. Check Room Interactables
+    // The register and phone have separate animations on the same contact counter.
     for (const it of room.interactables || []) {
-      const b = it.hitBox;
-      if (b && vx >= b.x && vx <= b.x + b.w && vy >= b.y && vy <= b.y + b.h) {
-        return { kind: "interactable", it };
+      if (effect === it.id || ((!art || touch || it.id !== "cafe-chalkboard") && inside(it.hitBox))) {
+        return { kind: "interactable", it, effect: effect ?? it.id };
       }
     }
-    return null;
+    return effect ? { kind: "prop", effect } : null;
   };
 
   const handlePointerMove = (e) => {
@@ -569,30 +525,10 @@ export default function GameStage({
     if (editorMode) {
       setCursorCoords({ x: Math.round(x), y: Math.round(y) });
     }
-    if (hasOverlay || e.pointerType === "touch") return;
+    if (hasOverlay || editorMode || e.pointerType === "touch") return;
     const hit = findHitObject(x, y);
-    if (hit?.kind === "trigger") {
-      setHoverLabel({
-        door: hit.tr.id,
-        text: lang === "en" ? hit.tr.labelEn : hit.tr.labelPt,
-        xPct: ((hit.tr.hitBox.x + hit.tr.hitBox.w / 2) / VIRTUAL_W) * 100,
-        yPct: (hit.tr.hitBox.y / VIRTUAL_H) * 100,
-      });
-    } else if (hit?.kind === "interactable") {
-      setHoverLabel({
-        text: lang === "en" ? hit.it.labelEn : hit.it.labelPt,
-        xPct: ((hit.it.hitBox.x + hit.it.hitBox.w / 2) / VIRTUAL_W) * 100,
-        yPct: (hit.it.hitBox.y / VIRTUAL_H) * 100,
-      });
-    } else if (hit?.kind === "npc") {
-      setHoverLabel({
-        text: hit.npc.name,
-        xPct: (hit.npc.x / VIRTUAL_W) * 100,
-        yPct: ((hit.npc.y - 115) / VIRTUAL_H) * 100,
-      });
-    } else {
-      if (hoverLabel) setHoverLabel(null);
-    }
+    roomMotion.hover(hit?.effect ?? null, performance.now());
+    setOverTarget(hit?.kind === "npc" ? !!hit.npc.onClickOverlay : !!hit);
   };
 
   const handleCanvasClick = (e) => {
@@ -604,7 +540,6 @@ export default function GameStage({
 
     // F2 Room Editor Mode: record clicked polygon vertex!
     if (editorMode) {
-      sfx.playClick();
       setEditorPts((prev) => [...prev, [Math.round(x), Math.round(y)]]);
       return;
     }
@@ -633,40 +568,38 @@ export default function GameStage({
         dur,
         arc: Math.max(60, dist * 0.26),
       });
-      sfx.playClick();
       setSnowballMode(false);
       return;
     }
 
-    const hit = findHitObject(x, y);
+    const touch = e.nativeEvent.pointerType === "touch" || matchMedia("(hover: none)").matches;
+    const hit = findHitObject(x, y, touch);
+    const readyAt = roomMotion.click(hit?.effect, performance.now(), touch);
     if (hit?.kind === "player") {
-      sfx.playClick();
       setPlayerCardOpen((v) => !v);
       return;
     }
     if (hit?.kind === "npc") {
-      sfx.playClick();
       if (hit.npc.onClickOverlay) onOpenOverlay(hit.npc.onClickOverlay);
       return;
     }
-    const target = hit?.tr?.walkTarget ?? hit?.it?.walkTarget ?? { x, y };
+    const propTarget = room.propTargets?.[hit?.effect];
+    if (hit?.kind === "prop" && !propTarget) return;
+    const target = hit?.tr?.walkTarget ?? hit?.it?.walkTarget ?? propTarget ?? { x, y };
     const route = walkRoute(room, { x: g.px, y: g.py }, target);
     if (!route.length) return;
-    sfx.playClick();
-    g.clickRing = { ...route.at(-1), until: performance.now() + 900 };
     const first = route.shift();
     g.route = route;
     g.tx = first.x;
     g.ty = first.y;
     g.pendingRoom = hit?.tr?.targetRoom ?? null;
-    g.pendingOverlay = hit?.it?.overlay ?? null;
+    g.pendingOverlay = hit?.it?.overlay ? { overlay: hit.it.overlay, readyAt } : null;
   };
 
   const handleChatSubmit = (e) => {
     e.preventDefault();
     const msg = chatText.trim();
     if (!msg) return;
-    sfx.playClick();
     const g = gameRef.current;
     g.emote = "";
     g.bubble = msg;
@@ -676,8 +609,8 @@ export default function GameStage({
   };
 
   const sendEmote = (em) => {
-    sfx.playClick();
     setMenu(null);
+    if (audio.emotes[em]) sfx.effect(audio.emotes[em]);
     const g = gameRef.current;
     g.emote = em;
     g.emoteUntil = performance.now() + 3200;
@@ -693,7 +626,7 @@ export default function GameStage({
   return (
     <main className="portfolio-stage">
       <header className="mobile-brand">
-        <div className="brand-avatar" aria-hidden="true"><Portrait playerLook={playerLook} /></div>
+        <div className="brand-avatar" aria-hidden="true"><Portrait playerLook={{ colorId:"black", items:["4046","headphones","clapper"] }} /></div>
         <div><h1>ROB</h1><p>{t.role}</p></div>
       </header>
       <nav className="portfolio-links" aria-label={lang === "pt" ? "Portfólio" : "Portfolio"}>
@@ -705,7 +638,7 @@ export default function GameStage({
           ["clients", t.clientsTitle, Coffee],
           ["contact", t.buildings.loja.sub, Mail],
         ].map(([key,label,Icon]) =>
-          <button key={key} type="button" onClick={() => { sfx.playClick(); onOpenOverlay(key); }}>
+          <button key={key} type="button" onClick={() => onOpenOverlay(key)}>
             <Icon aria-hidden="true" />{label}
           </button>
         )}
@@ -714,33 +647,24 @@ export default function GameStage({
           19:12 AUTHENTIC CLUB PENGUIN FLASH GAME STAGE (1520 x 960)
           ===================================================================== */}
       <div
-        onPointerLeave={() => setHoverLabel(null)}
-        onPointerMove={handlePointerMove}
         onClick={handleCanvasClick}
         className={`cp-frame relative aspect-[19/12] w-full max-w-[1280px] overflow-hidden rounded-2xl bg-[#004e8c] select-none ${
-          snowballMode ? "cursor-none" : hoverLabel ? "cursor-pointer" : "cursor-default"
+          snowballMode ? "cursor-none" : overTarget ? "cursor-pointer" : "cursor-default"
         }`}
       >
-        <canvas role="img" aria-label={lang === "pt" ? room.namePt : room.nameEn} ref={canvasRef} className="block h-full w-full" />
-
-        {/* Hover Tooltip Pill for Doors & Interactables */}
-        {hoverLabel && !hasOverlay && !editorMode && (
-          <div
-            style={{ left: `${hoverLabel.xPct}%`, top: `${Math.max(8, hoverLabel.yPct)}%` }}
-            className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full border-2 border-slate-900 bg-amber-300 px-3 py-0.5 text-[11px] font-extrabold text-slate-950 shadow-md"
-          >
-            {hoverLabel.text}
-          </div>
-        )}
+        <canvas role="img" aria-label={lang === "pt" ? room.namePt : room.nameEn} ref={canvasRef}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={() => { roomMotion.hover(null); setOverTarget(false); }}
+          className="block h-full w-full" />
 
         <div className="absolute left-[2%] top-[2%] z-30 flex gap-1" onClick={e => e.stopPropagation()}>
           <button type="button" className="game-tool game-news" title={t.clientsTitle}
-            onClick={() => { sfx.playClick(); onOpenOverlay("clients"); }} />
-          <button type="button" className="game-tool game-mail" title={t.buildings.loja.sub}
-            onClick={() => { sfx.playClick(); onOpenOverlay("contact"); }} />
+            onClick={() => onOpenOverlay("clients")} />
+          <button type="button" className="game-tool game-mail" title={lang === "pt" ? "Cartas dos clientes" : "Client postcards"}
+            onClick={() => onOpenOverlay("mail")} />
         </div>
 
-        {/* Top-Right Room Builder Toggle (F2) + ROB Badge */}
+        {/* Room editor and visitor wardrobe */}
         <div
           className="absolute right-2.5 top-2.5 z-35 flex items-center gap-1.5 sm:right-3.5 sm:top-3.5"
           onClick={(e) => e.stopPropagation()}
@@ -748,7 +672,6 @@ export default function GameStage({
           <button
             type="button"
             onClick={() => {
-              sfx.playClick();
               setEditorMode((v) => !v);
             }}
             title="Editor de Sala (F2)"
@@ -763,13 +686,11 @@ export default function GameStage({
           <button
             type="button"
             onClick={() => {
-              sfx.playClick();
               setPlayerCardOpen((v) => !v);
             }}
             className="cp-card flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-b from-amber-300 to-amber-500 px-2.5 text-slate-950 transition hover:-translate-y-0.5 sm:h-10 sm:px-3"
           >
-            <span className="font-display text-sm leading-none font-extrabold sm:text-base">ROB</span>
-            <span className="hidden text-[11px] font-bold sm:inline">• {t.role}</span>
+            <span className="font-display text-sm leading-none font-extrabold sm:text-base">{lang === "pt" ? "Meu pinguim" : "My penguin"}</span>
           </button>
         </div>
 
@@ -817,11 +738,10 @@ export default function GameStage({
             playerLook={playerLook}
             onChangeLook={setPlayerLook}
             onTriggerAction={triggerAction}
-            onJump={(targetRoom, ov) => {
-              onChangeScene(targetRoom, ov);
-            }}
+            stamps={visited.current.size}
+            roomCount={Object.keys(ROOMS).length}
+            onMap={() => onOpenOverlay("map")}
             lang={lang}
-            t={t}
             onClose={() => setPlayerCardOpen(false)}
           />
         )}
@@ -831,11 +751,10 @@ export default function GameStage({
             ===================================================================== */}
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex items-end justify-between"
-          onPointerMove={e => { e.stopPropagation(); if (hoverLabel) setHoverLabel(null); }}
           onClick={e => e.stopPropagation()}
         >
           <button type="button" title={t.mapBtn} className="game-tool game-map"
-            onClick={() => { sfx.playClick(); onOpenOverlay("map"); }} />
+            onClick={() => onOpenOverlay("map")} />
           <GameDock {...{
             lang, t, scene, menu, setMenu, sendEmote, triggerAction, snowballMode, setSnowballMode,
             chatInputRef, handleChatSubmit, chatText, setChatText, playerCardOpen, setPlayerCardOpen,
@@ -843,26 +762,27 @@ export default function GameStage({
           }} />
           {/* Bottom-Right Room Catalog Icon (Penguin Style / Projects / Menu) */}
           <div className="mb-1 mr-1 flex w-[11%] shrink-0 justify-end sm:mb-3 sm:mr-3">
-            {room.catalog && (
+            {room.catalog?.sprite ? (
+              <button type="button" className="game-tool shop-catalog"
+                title={lang === "pt" ? "Catálogos de vídeos e shorts" : "Videos and Shorts catalogs"}
+                onPointerEnter={() => roomMotion.hover(room.catalog.sprite, performance.now())}
+                onPointerLeave={() => roomMotion.hover(null)}
+                onFocus={() => roomMotion.hover(room.catalog.sprite, performance.now())}
+                onBlur={() => roomMotion.hover(null)}
+                onClick={() => onOpenOverlay(room.catalog.overlay)} />
+            ) : room.catalog && (
               <button
                 type="button"
-                onClick={() => {
-                  sfx.playClick();
-                  onOpenOverlay(room.catalog.overlay);
-                }}
+                onClick={() => onOpenOverlay(room.catalog.overlay)}
                 className={`cp-card pointer-events-auto flex h-10 w-full max-w-14 cursor-pointer flex-col items-center justify-center rounded-xl bg-gradient-to-b text-slate-950 transition hover:-translate-y-1 sm:h-13 sm:w-14 ${
                   room.catalog.theme === "lime"
                     ? "from-lime-300 to-emerald-500"
-                    : room.catalog.theme === "amber"
-                      ? "from-amber-300 to-orange-500"
-                      : "from-pink-300 to-fuchsia-500"
+                    : "from-amber-300 to-orange-500"
                 }`}
               >
                 <BookOpen className="h-4 w-4 stroke-[2.4] sm:h-5 sm:w-5" />
                 <span className="font-display text-[8px] leading-none font-extrabold uppercase sm:text-[9px]">
-                  {room.catalog.labelKey === "contactShort"
-                    ? t.buildings.loja.sub
-                    : t[room.catalog.labelKey]}
+                  {t[room.catalog.labelKey]}
                 </span>
               </button>
             )}

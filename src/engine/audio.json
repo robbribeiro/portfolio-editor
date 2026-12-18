@@ -1,0 +1,31 @@
+{
+  "music": {
+    "town": null,
+    "coffee": "music/1.mp3",
+    "dance": "music/5.mp3",
+    "shop": "music/MUS_Evergreen_Fashion_GiftShopAmb.mp3"
+  },
+  "emotes": {
+    "19": "toot"
+  },
+  "props": {
+    "whistle": {
+      "id": 194,
+      "frame": 25
+    },
+    "bell": {
+      "id": 328,
+      "frame": 25
+    },
+    "gong": {
+      "id": 5012,
+      "frame": 54,
+      "start": 10
+    },
+    "cowbell": {
+      "id": 5035,
+      "frame": 63,
+      "start": 8
+    }
+  }
+}

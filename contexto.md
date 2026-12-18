@@ -10,15 +10,34 @@ Use elementos originais do jogo. Conteúdo gerado por IA, inclusive arte desenha
 
 O fundo de Destaques é o item original Rookie's Giveaway (9250), copiado de `assets-master-media/media/clothing/photos/9250.png` pelo script de importação da interface.
 
-## 1. Visão Geral & Branches Git
+## Ponto de retomada — 17/12/2026
+
+**O portfólio funciona localmente nos dois modos. A versão de trabalho ainda não foi publicada.** Este resumo prevalece sobre as decisões antigas. As seções numeradas registram a evolução do projeto. A seção 63 reúne os testes e as pendências da Vercel.
+
+### Como está o site
+
+- **Entrada e idiomas.** `src/App.jsx` inicia o modo guiado em português para navegadores em português e em inglês nos demais. O visitante pode trocar o idioma. O mapa no topo e o botão no rodapé abrem o modo livre. Ao voltar, o site recupera a rolagem, a posição nos catálogos e o estado do cartão na sessão.
+- **Início.** Em `#inicio`, o cenário com neve, árvores, placas e a marca ROB / Editor de Vídeos conduz ao Forte Nevado. A última mudança visual restaurou apenas a neve clara de 16 segundos do commit `d880267`, mantendo a paralaxe e a preferência de redução de movimento. Ver seção 62.
+- **Destaques.** Em `#projetos`, o cartão tem quatro trabalhos, busca e duas abas sempre disponíveis. O X do cartão é decorativo. O player tem fechamento próprio. A personalização soma 84 roupas e acessórios, 36 cabelos, 36 fundos e 12 cores. Cabelos, fones e chapéus ocupam a mesma posição. A restauração recupera o visual inicial e o fundo do Rookie. Ver seções 56 a 58.
+- **Catálogos.** Em `#mais-projetos`, as capas de Vídeos e Shorts ficam lado a lado no Centro, sem botão adicional. Cada capa reage separadamente. Os nove trabalhos verticais ficam em Shorts. Vídeos mostra “Em breve” até entrar um trabalho horizontal. A navegação aceita cliques, setas e gestos. O X e Esc retornam às capas. As dobras usam os quadros originais em `PageCorner`. Ver seções 54, 55 e 59.
+- **Clientes.** Em `#clientes`, o álbum de postais da Prainha começa aberto sobre a mesa. A avaliação de anaxts9 inclui perfil, imagem e crédito do Discord. A mesa mantém tamanho, posição, sombra e inclinação ao abrir e fechar. A caneta usa oito quadros do jogo. O post-it estático recebeu o movimento adaptado do papel de resposta. Ver seções 59 a 61.
+- **Contato.** Em `#contato`, o Iceberg recebe o cartão de contato. Atualizar canais, trabalhos, proporções, miniaturas e depoimentos em `src/data/portfolio.js`.
+- **Modo livre.** O Canvas carrega as quatro salas e os personagens sob demanda. A etapa 64 recuperou as animações das salas a 24 quadros por segundo e removeu a neve que caía no Centro. A neve do hero e os arremessos continuam. O mapa, as portas, as ações do pinguim e as janelas do portfólio funcionam sem servidor do jogo. O visual do jogador é independente do cartão guiado.
+
+### Para continuar localmente
+
+- Na raiz, usar `npm ci` em uma instalação nova e `npm run dev -- --port 5187` para desenvolver. Para reproduzir a verificação local da versão de produção, executar `npm run build`, `node scripts/test-routes.mjs` e `npm run preview -- --port 4197`.
+- Preservar as alterações locais ainda sem commit. As pastas brutas de mídia e fontes servem à extração. A aplicação usa os arquivos selecionados em `public/`, os dados em `src/` e as imagens de `assets/`. Os scripts de importação não fazem parte da compilação na Vercel.
+
+## 1. Visão geral e branches Git
 
 - **Repositório:** `https://github.com/robbribeiro/portfolio-editor.git`
-- **Branch `main` (produção atual):**
+- **Branch `main` (versão anterior, sem confirmação da configuração de produção na Vercel)**
   - Último commit: `45c438e` (`Redesign portfolio UI, diagonal bands, and video hover/click playback`).
   - Contém o portfólio estático (`index.html` único, dark + azul-marinho + faixa clara de clientes em cortes diagonais paralelos, grid interativo no Hero/Contato, grade estática com fade-in/fade-out entre faixas, preview de vídeo no hover + YouTube IFrame API continuando no mesmo timestamp ao clicar, e auto-hide dos controles ao pausar).
 - **Branch `club-penguin` (branch ativa atual — onde estamos trabalhando agora):**
   - Criada a partir da `main` para construir o novo portfólio interativo estilo **Club Penguin** sem afetar o site atual em produção.
-  - **Nota importante:** Há uma pasta `yukon-main/` recém-colocada na raiz do projeto (não rastreada no git) que ainda não foi inspecionada.
+  - A pasta `yukon-main/` está versionada e já foi inspecionada. Serve de referência para posições, quadros e interações. O portfólio usa React e Canvas.
 
 ---
 
@@ -34,7 +53,7 @@ Todos os dados reais do portfólio estão centralizados em `src/data/portfolio.j
 
 ---
 
-## 3. O que já foi construído na branch `club-penguin`
+## 3. Histórico do protótipo inicial na branch `club-penguin`
 
 Stack atual: **React 19 + Vite 6 + Tailwind CSS 4 + Lucide React**.
 - `vite.config.js`: plugin `portfolioAssetsPlugin()` serve `./assets` em `/assets` no dev e copia tudo (exceto `assets/videos`) para `dist/assets` no build.
@@ -49,13 +68,13 @@ Stack atual: **React 19 + Vite 6 + Tailwind CSS 4 + Lucide React**.
 
 ---
 
-## 4. Decisão Atual & Próximo Passo (Onde paramos)
+## 4. Histórico da escolha do motor de jogo
 
 1. O usuário testou a versão atual e **não quer artes geradas por IA** nem estética simplificada — quer **reprodução 1:1 fiel ao Club Penguin clássico** usando os **sprites/artes originais** (estilo `wizguin/yukon` + `solero/houdini`), mas sem precisar de login/servidor Python, adaptado para o portfólio dele.
 2. O usuário perguntou qual dos dois caminhos permite **reprodução fiel podendo alterar para o portfólio**:
    - **Caminho 1 (Recomendado):** Engine **Phaser 3** leve (1520×960) lendo diretamente os atlases `.png`/`.json` originais do `yukon-main/` (ou da pasta de mídia) para `town`, `coffee`, `dance`, `shop`, `penguin` e `interface` — mantendo o site estático/rápido para Vercel e fácil de personalizar para o portfólio.
    - **Caminho 2:** Adaptar o cliente completo do `yukon-main/` removendo login/Socket.IO.
-3. **Ação imediata para a próxima conversa:**
+3. **Investigação concluída nas etapas seguintes**
    - Inspecionar o conteúdo de `yukon-main/` que o usuário acabou de adicionar na raiz do projeto (verificar se os atlases/spritesheets em `assets/media/` estão lá).
    - Responder à pergunta comparando os dois caminhos com base no que está dentro de `yukon-main/` e iniciar a migração para carregar as artes e spritesheets originais 1:1 no lugar das imagens `.jpg` de `public/scenes/`.
 
@@ -359,3 +378,172 @@ Respostas recebidas em 15/12/2026. Estas decisões prevalecem sobre as sugestõe
 - HighlightInventory.jsx e HighlightInventory.css reproduzem o perfil e a grade de itens no Forte Nevado. O retrato usa o mesmo componente Portrait do modo livre e scripts/import-interface.ps1 extrai as peças do perfil do atlas game/main/main.
 - A busca filtra os quatro destaques por título ou @. Cada miniatura abre o vídeo com som. Fechar pelo X do player, Escape ou clique fora mantém a busca. O X do perfil e as setas são decorativos.
 - Em celular na vertical, a grade fica abaixo do pinguim. O link #projetos abre direto no inventário. Conferidos os quatro vídeos no Chrome, o layout em 12 tamanhos, os dois idiomas, a compilação e as rotas. Capturas em estudos/hero/inventario-1650.png e estudos/hero/inventario-390.png.
+
+## 48. Substituição das ilustrações personalizadas nas transições e no catálogo
+
+A partir do backup d880267, foram removidos os quatro fundos antigos de public/scenes. Os SVGs de transições desativadas foram arquivados em estudos/transicoes-antigas, fora da publicação. As notas anteriores sobre os SVGs do catálogo e do percurso são históricas. A marca ROB, o favicon, os ícones funcionais e o conteúdo dos criadores foram preservados.
+
+- scripts/import-interface.ps1 extrai do catálogo de roupas o topo da página 9 e a base da página 5. As páginas 4 e 5 continuam como ilustrações. A câmera é o item 3158 e os links de plataforma usam os botões sem texto de mailbook.
+- scripts/import-forts.ps1 desloca a sombra original junto ao forte vermelho. scripts/import-berg.ps1 preserva a borda da ilha pelo recorte da imagem.
+- Execute scripts/import-transitions.ps1 depois de scripts/import-cove.ps1. O primeiro utiliza a Prainha já composta para amostrar a água, a margem do Ancoradouro, a localização 1 dos iglus, os móveis 53 e 657 e os sprites snowball do atlas game/main. As pegadas são uma composição de cópias da sombra de bola de neve posicionadas no percurso. Os recortes, as máscaras de transparência e o posicionamento adaptam o material original ao site.
+- O modo livre usa os sprites de voo, sombra e impacto. A neve no início e no modo livre usa o floco 657 e respeita a preferência do navegador por movimento reduzido.
+- O pacote de mídia original está disponível localmente e é ignorado pelo Git. Os PNGs exportados em public/media e os scripts precisam acompanhar as mudanças.
+
+## 49. Ajustes no percurso e no livro de Mais projetos
+
+- Os scripts de importação do Centro e do Forte Nevado deixam de adicionar o poste, as cercas, o trenó verde e as bolas suspensas. As bolas apoiadas na neve do Forte e as do modo livre continuam disponíveis. As pegadas foram retiradas das três transições e do processo de exportação.
+- A pedido do usuário, a torre do relógio voltou a usar roof-snow.svg do commit d880267. A autorização para reutilizar arte gerada por IA é específica para essa neve.
+- scripts/import-cove.ps1 ajusta o recorte da encosta da Prainha à curva da neve e exclui a faixa azul. Depois de importar a Prainha, execute scripts/import-transitions.ps1 para atualizar os recortes derivados.
+- scripts/import-interface.ps1 usa o contorno da página 9 do catálogo de roupas nas duas bordas do cabeçalho e adapta a etiqueta amarela buy1-hover. O texto do link de cada vídeo ocupa o espaço de BUY. Durante a reprodução, a etiqueta fica abaixo dos controles.
+
+## 50. Caminho do Centro até a Prainha
+
+- Com autorização específica do usuário para a arte desta passagem, cove-trail.svg retoma o traçado de d880267 e adapta as curvas, a luz e os contornos à saída do Centro. O encaixe usa a largura de referência de 1520 unidades, com o fim da praça em y = -104 e o início da escada em y = 158 na Prainha.
+- GuidedPortfolio.css mantém as árvores, a pedra e a placa do jogo. O trecho inferior de town.png acompanha o fim do catálogo quando ele cresce, sem ampliar a margem do iglu. A passagem continua sem pegadas.
+- Conferidos o catálogo aberto e fechado, a navegação em oito tamanhos de tela, a compilação e as rotas.
+
+## 51. Acabamento do Forte, catálogo, Prainha e Iceberg
+
+- scripts/import-forts.ps1 não inclui o arco 483 nem a pilha de bolas de neve na entrada do Forte. A placa, os pinheiros e o forte vermelho permanecem.
+- O catálogo mantém a borda lateral contínua da página original. As dobras são dimensionadas sobre a página de 1179 por 813. A etiqueta catalog-tag.svg adapta o desenho de buy1 ao nome da plataforma. O cordão acompanha o canto inferior direito de cada vídeo, inclusive durante a reprodução.
+- scripts/import-cove.ps1 corrige a primeira linha das faixas de água e evita amostrar a linha transparente entre as imagens do atlas. A faixa 8 tem dez linhas extras antes da emenda. Execute scripts/import-transitions.ps1 após importar a Prainha.
+- Com autorização específica do usuário, foram ajustados o desenho da etiqueta e os trechos de contorno interrompidos pelas máscaras da Prainha e do Iceberg em scripts/import-cove.ps1 e scripts/import-berg.ps1.
+
+## 52. Pinheiros nas transições do Forte Nevado
+
+- scripts/import-forts.ps1 remove o grupo de pinheiros, a árvore e a pedra do primeiro plano à esquerda. O pinheiro central desce 42 unidades e fica atrás das pedras e do telhado da torre.
+- scripts/import-town.ps1 deixa livres as margens à direita acima da Loja de Presentes, mantendo os elementos do lado esquerdo.
+- scripts/import-cove.ps1 passa a exportar middle.png para a Prainha junto com os outros recortes da Floresta. A imagem permaneceu idêntica. Conferidos os dois trechos em quatro tamanhos de tela.
+
+## 53. Revisão das transições do portfólio
+
+- scripts/import-forts.ps1 preserva a escala e a posição originais da sombra do forte vermelho. O recorte de red-fort.png inclui a lateral direita inteira. O espaço sob os Destaques mantém a bandeira livre do cartão e a base do forte acima dos pinheiros do Centro.
+- Na passagem da Prainha para o Iceberg, as duas pedras ficam juntas na margem. Em telas estreitas, o álbum de clientes reserva espaço para as argolas à esquerda.
+- Conferidas a navegação, a abertura e o fechamento do catálogo e do álbum em 15 tamanhos de tela, de 320 a 1920 pixels de largura. A revisão usou apenas elementos já disponíveis no projeto.
+
+## 54. Estado atual e catálogos de Mais projetos — 16/12/2026
+
+- O modo guiado é a entrada padrão em português e inglês. A página atual passa pela marca com neve no SnowHero, pelo relógio do Forte Nevado, por Destaques com cartão do ROB, busca e quatro trabalhos, pelo Centro com Mais projetos, pelo álbum de postais de clientes na Prainha e pelo contato no Iceberg. O mapa no topo e o botão no rodapé dão acesso ao modo livre. Preservar as transições e recortes das etapas 49 a 53.
+- Em #mais-projetos, ProjectCatalog mostra dois catálogos fechados lado a lado, Vídeos à esquerda e Shorts à direita. As capas usam a primeira página dos catálogos originais de móveis e roupas, respectivamente. scripts/import-interface.ps1 extrai as imagens e reutiliza o papel da própria capa na área do título. Os títulos são texto Burbank localizado. A imagem de dezembro enviada por Robson orientou o formato do catálogo.
+- Decisão de Robson — separar por formato. O campo ratio em src/data/portfolio.js define o catálogo. Os nove trabalhos atuais são 9:16 e ficam em Shorts, inclusive os exibidos em Destaques. Vídeos abre com “Em breve” e volta às capas pelo botão ou pelo X. Cadastrar um trabalho 16:9 em CREATORS para preencher Vídeos automaticamente. Não há conteúdo horizontal fictício.
+- A abertura é na própria praça. O X ou Esc devolve o foco à capa escolhida. As páginas aceitam setas e gestos. App.jsx mantém a escolha e a posição de cada livro na sessão. A troca de página ou o fechamento interrompe a reprodução.
+- Build e 28 trajetos aprovados. No Chrome, conferidos abertura, retorno, paginação e idiomas em 1280 × 800, 1024 × 768, 390 × 844, 320 × 568 e 667 × 375, com toque emulado nas telas pequenas. Formato horizontal simulado apenas no teste. Reprodução de MP4 validada com arquivo local em três tamanhos. O acesso ao R2 foi bloqueado neste ambiente. Conferir a reprodução remota antes da publicação. Nenhuma publicação realizada.
+
+## 55. Capas dos catálogos — 16/12/2026
+
+- Removido o título azul “Mais projetos” acima dos livros. O atalho em Destaques continua levando à seção.
+- Cada botão tem área fixa e anima apenas a própria capa. Verificados hover alternado, saída do ponteiro, abertura e fechamento em 1280 e 390 px no Chrome. Build aprovado.
+
+## 56. Cartão de Destaques e personalização — 16/12/2026
+
+- No modo guiado, Destaques começa aberto em vídeos. O X, Esc com foco no painel ou a aba ativa recolhe o inventário e mantém o cartão centralizado com duas abas laterais. A superior abre os vídeos e a inferior personaliza o pinguim. Em celulares na vertical o inventário aparece abaixo do cartão.
+- O guarda-roupa traz 12 peças e acessórios e 12 cores. Há busca, setas de página, estrelas nos itens equipados e a opção Restaurar visual. Clicar outra vez numa peça remove o item. Itens da mesma categoria se substituem. O cartão e o modo livre usam o mesmo componente PaperDoll com visuais independentes. A aba e o visual do cartão permanecem durante as trocas de modo e são redefinidos ao recarregar o site.
+- src/data/wardrobe.json lista as opções do cartão. scripts/import-interface.ps1 copia os ícones e camadas de roupa originais do jogo. Nenhuma imagem gerada foi incorporada.
+- Compilação e 28 trajetos aprovados. Testes no Chrome em 1280 × 800, 900 × 768, 390 × 844, 320 × 568 e 667 × 375, com toque emulado nas telas pequenas. Conferidos recolhimento, abas, busca, troca de peças e cores, restauração, idiomas e abertura do player. Conferido o retorno do modo livre em desktop. Sem publicação.
+
+## 57. Mais roupas e fundos no cartão de Destaques — 16/12/2026
+
+- A aba inferior do cartão no modo guiado reúne Roupas, Fundos e Cores, cada uma com busca e paginação próprias. São 84 peças e acessórios (24 de corpo e 12 para cada uma das outras cinco partes), 36 fundos e 12 cores. Os itens do modo livre continuam independentes.
+- A foto original do Rookie (9250) é o fundo inicial. Selecionar de novo o fundo ativo mostra o azul liso de card-photo.png. Restaurar visual fica abaixo do retrato durante a personalização e recupera a foto, a cor e as roupas iniciais.
+- src/data/wardrobe.json contém a seleção e os nomes em português e inglês. scripts/import-interface.ps1 copia os arquivos originais de clothing/paper, clothing/photos e clothing/icon/120. O navegador carrega miniaturas da página visível e aplica o fundo e as camadas escolhidas.
+- Compilação e testes dos 28 trajetos aprovados. As 252 imagens da seleção foram decodificadas no Chrome e conferidas em dist. Testes de troca de roupa, remoção e troca de fundo, cor, busca, paginação, idioma e restauração em cinco tamanhos de tela, com toque emulado. Sem publicação.
+
+## 58. Penteados e painel sempre aberto — 16/12/2026
+
+- Esta decisão substitui o recolhimento da etapa 56. As duas abas laterais ficam visíveis e alternam entre vídeos e personalização. Selecionar a aba ativa mantém o conteúdo e a busca. O X do cartão é decorativo e Esc não recolhe o painel. O player de vídeo mantém seu próprio botão funcional de fechar.
+- Cabelos reúne 36 penteados originais, com busca e paginação. Compartilham o espaço da cabeça com fones e chapéus. Selecionar novamente o penteado o remove. O cartão oferece 168 opções entre roupas, cabelos, fundos e cores. src/data/wardrobe.json e scripts/import-interface.ps1 incluem os novos itens.
+- Compilação e 28 trajetos aprovados. O Chrome decodificou os 72 arquivos novos. Testes do painel, busca, seleção, remoção, restauração, fechamento do player e troca de idioma em cinco tamanhos, com toque emulado. Sem publicação.
+
+## 59. Dobras dos catálogos e de Clientes — 17/12/2026
+
+- Vídeos, Shorts e o álbum de Clientes usam PageCorner para alternar os quadros originais de clothingcatalog e mailbook. O script scripts/import-interface.ps1 extrai também os cinco quadros que faltavam. Nenhuma arte foi gerada por IA.
+- A dobra cresce para dentro da página mantendo o canto fixo e a proporção de cada imagem. A troca é imediata como em Button.js do Yukon. O X usa o quadro de pressionamento. As dobras inferiores usam o quadro aberto ao pressionar e ficam em repouso quando a navegação está desativada.
+- A numeração ganhou espaço no catálogo compacto. Compilação e 28 trajetos aprovados. No Chrome, foram conferidos os quadros do X, o fechamento dos dois catálogos, a paginação de Shorts e o fechamento e a reabertura de Clientes em 1440×900, 390×844 e 667×375, com teste adicional de toque emulado em 390×844. Sem publicação.
+
+## 60. Mesa de Clientes com o álbum fechado — 17/12/2026
+
+- A mesa fechada exibe a silhueta de mail-bg.png, incluindo as cantoneiras e a pasta inferior, com uma leve inclinação e sombra que segue o contorno. O álbum aberto mantém o visual anterior.
+- Export-MailPen em scripts/import-interface.ps1 reúne os oito quadros originais de new/new do correio em mail-pen.png. A caneta e a etiqueta acionam uma única reprodução dos quadros 2 a 8 a 24 fps. Ao retirar o mouse, volta o primeiro quadro.
+- O post-it mail-note.png é estático no jogo. O efeito independente usa a escala dos quadros reply/reply do correio e texto verde. Clicar na mesa continua reabrindo as cartas. Nenhuma arte foi gerada por IA.
+- Compilação e 28 trajetos aprovados. Conferência no Chrome em cinco tamanhos, incluindo toque emulado e redução de movimento. Foram verificados os quadros, as áreas de interação, o retorno ao repouso e a reabertura do álbum. Sem publicação.
+
+## 61. Fundo permanente nas avaliações de Clientes — 17/12/2026
+
+- O álbum abre sobre a mesma mesa da etapa 60. A mesa fica montada com a mesma posição, inclinação, escala, cantoneiras, pasta e sombra. A sombra do álbum é independente.
+- O álbum reserva a altura do texto mesmo fechado. Só a camada visível aceita interação. Em telas horizontais baixas a escala se aplica ao conjunto.
+- No Chrome, a posição, as dimensões e o estilo da mesa permaneceram iguais ao fechar e reabrir em cinco tamanhos de tela, com testes de mouse, teclado e toque emulado. Compilação e 28 trajetos aprovados. Sem publicação.
+
+## 62. Neve anterior no hero — 17/12/2026
+
+- A pedido do usuário, o hero voltou a usar a neve do commit d880267. O efeito guide-snow usa pontos claros em um ciclo de 16 segundos. O cenário, o logotipo, a paralaxe e a neve do modo livre foram preservados.
+- Compilação e 28 trajetos aprovados. No Chrome em 1847×879 e 390×844, a neve se move e respeita a preferência de redução de movimento. Sem publicação.
+
+## 63. Verificação de compatibilidade com a Vercel — 17/12/2026
+
+**Resultado local.** A aplicação React 19 e Vite 6 gerou um site estático em `dist/` com 535 arquivos, totalizando 17,7 MB em disco. O maior arquivo tem cerca de 1,23 MB. Esse total inclui as salas e os itens carregados sob demanda e não representa o peso inicial da página.
+
+- Os 28 trajetos e desvios do modo livre passaram. No Chrome com a build local, o teste abriu o hero, os dois catálogos, a segunda página de Shorts, fechou e reabriu Clientes e entrou no modo livre. Foram 115 caminhos locais distintos sem erro de carregamento ou divergência de maiúsculas e minúsculas na saída.
+- O teste isolou os arquivos locais. Tentativas separadas de acessar os quatro MP4 no Cloudflare R2 e os cinco links do YouTube falharam por falta de conexão externa neste ambiente. O teste não confirma a disponibilidade nem a reprodução desses vídeos em produção.
+
+### Publicação ainda pendente
+
+1. Revisar o conjunto de alterações antes do commit. A branch local `club-penguin` e a referência local `origin/club-penguin` apontavam para `d880267`. A versão testada inclui 335 arquivos novos em `public/` ainda sem rastreamento, além de `src/components/PageCorner.jsx`, `src/components/PageCorner.css`, `src/data/wardrobe.json` e mudanças nos arquivos existentes. Enviar somente os arquivos já rastreados deixaria dependências de fora.
+2. Quando autorizado, enviar a versão revisada da branch e criar uma prévia na Vercel antes de alterar a produção. Usar a raiz do repositório, preset Vite, instalação com `npm ci`, compilação com `npm run build` e saída `dist`. A navegação atual usa fragmentos de URL e estado React. Não há rotas internas por caminho que exijam redirecionamento para o HTML.
+3. Testar os nove vídeos na prévia, incluindo reprodução, áudio, avanço e permissão de incorporação. O endereço `r2.dev` tem limites de desenvolvimento. Para produção, conectar um domínio próprio ao bucket e atualizar `R2_URL`. Manter os MP4 fora do Git. Conferir o plano da Vercel para uso profissional.
+4. Conferir em desktop e celular as duas línguas, os links de contato, a personalização, as avaliações e as quatro salas. Confirmar qual branch está ligada à produção antes de substituir o site anterior. Nenhum commit, push ou deploy foi feito nesta verificação.
+
+Referências consultadas em 17/12/2026 — [Vite na Vercel](https://vercel.com/docs/frameworks/frontend/vite), [termos da Vercel](https://vercel.com/legal/terms) e [acesso público no Cloudflare R2](https://developers.cloudflare.com/r2/buckets/public-buckets/).
+
+## 64. Animações das quatro salas do modo livre — 17/12/2026
+
+- O pedido removeu a neve que caía no Centro. Não alterar a neve do hero restaurada na etapa 62. O arremesso de bolas de neve continua disponível.
+- O importador `scripts/import-rooms.mjs` lê as cenas locais do Yukon e os arquivos de animação de Café e Dance Club. Gera em `src/rooms/layouts.json` os ciclos, as áreas de interação e as sequências de entrada e repetição. Os atlas originais já estavam em `public/media/rooms`. O novo módulo `src/engine/roomMotion.js` mantém o tempo de cada visita separado do cache de imagens em `roomArt.js`. Incluir o módulo e o novo teste no próximo commit.
+- **Centro.** Holofotes e luzes da marquise e da fachada do Dance Club seguem o ritmo de 24 quadros por segundo e os intervalos sem luz. Portas reagem ao ponteiro.
+- **Café.** Vapor, mudança de lado do quadro a cada clique, realce dos sacos de grãos e escada. O quadro termina a virada antes de abrir Clientes.
+- **Dance Club.** Pista, luzes, caixas de som, porta, escada e passagem da caldeira. Passar o mouse na mesa de DJ ativa fones, discos, luzes, controles e forma de onda. O puffle usa 187 quadros em repouso e 29 no salto. Ao terminar, retoma o ciclo de repouso.
+- **Loja.** Alto-falante, caixa registradora e telefone completam as animações mesmo ao retirar o mouse. O catálogo original passa de fechado para aberto ao passar o ponteiro. Ele substitui o ícone rosa e mantém o atalho de Contato. No toque, o telefone e a caixa terminam a animação antes de exibir a janela.
+- A adaptação preserva as três janelas do portfólio. As escadas permitem caminhar até elas, mas não levam a salas adicionais. As animações respeitam a preferência de redução de movimento. Não foram geradas novas artes.
+- Validação com `node scripts/test-room-motion.mjs` (28 camadas animadas), `node scripts/test-routes.mjs` e `npm run build`. Na prévia local de produção, o Chrome percorreu as seis passagens e os atalhos nos tamanhos 1400 × 930 e 390 × 844, o segundo com toque emulado. Sem publicação.
+
+## 65. Música e efeitos originais no modo interativo — 17/12/2026
+
+- O som inicia habilitado ao entrar pelo mapa. O botão de alto-falante controla a trilha e os efeitos e mantém a escolha enquanto a página está aberta. O modo guiado não carrega nem toca esses MP3.
+- O Café usa `music/1.mp3` e o Dance Club usa `music/5.mp3`. As cenas `Coffee.js` e `Dance.js` do Yukon escolhem esses IDs em `this.music`. As faixas alternativas dos pacotes não tocam junto. A Loja usa `MUS_Evergreen_Fashion_GiftShopAmb.mp3`, indicado em `shop-pack.json`. O Centro fica sem música de fundo, pois a cena e o pacote não indicam trilha.
+- As músicas são carregadas ao entrar em cada sala e tocam em repetição. O áudio para na troca de sala e ao voltar ao modo guiado. Pausa com a página oculta ou com um vídeo selecionado em Projetos e volta ao retornar à página e sair do vídeo. Uma resposta atrasada de outra sala não pode iniciar uma segunda música.
+- Os cinco efeitos encontrados em `crumbs/en/sounds.json` acompanham o pinguim nas quatro salas. No cartão do ROB, acenar com **W** toca o apito ou o sino. Para tocar o gongo com **D** ou o chocalho com **W**, retirar os outros itens, inclusive os fones. As duas ações exclusivas usam os sprites 54 e 63 e tocam nos quadros 10 e 8, respectivamente. O emote 19 usa **E** seguido de **T** e também está no menu de emotes em telas pequenas.
+- As cenas fornecidas não trazem efeitos próprios para portas, passos, caixa registradora ou telefone. Foram retirados os sons sintetizados de interface, deslocamento e arremesso. Nenhum som ou desenho foi gerado por IA.
+- Para reimportar, executar `node scripts/import-audio.mjs` antes de `node scripts/import-penguins.mjs`. O emote 19 faz parte de `scripts/import-interface.ps1`. Versionar `src/engine/audio.json`, as sequências, os novos sprites e os oito MP3 de `public/media/audio/` (1.801.000 bytes). A aplicação usa Web Audio em `src/utils/sfx.js` e dispensa a pasta bruta em produção.
+- Validação local com `node scripts/test-room-audio.mjs`, `node scripts/test-room-motion.mjs`, `node scripts/test-routes.mjs` e `npm run build`. O teste de áudio compara os MP3 byte a byte quando a pasta original está disponível. No Chrome, foram testados a reprodução das três faixas, os cinco efeitos, o mudo, a pausa ao selecionar vídeo, a troca rápida com download atrasado e o retorno ao guia. Também houve verificação com toque emulado. Sem publicação.
+
+## 66. Escolha de modo na entrada — 17/12/2026
+
+- A página inicial e `#inicio` agora mostram “Escolha seu pinguim” com a assinatura do ROB e duas opções lado a lado. **Guiado** abre a apresentação de projetos, clientes e contato. **Interativo** entra direto no Centro, com os controles e o som da etapa 65. A escolha vale para a visita e não exige conta.
+- Links diretos para `#projetos`, `#mais-projetos`, `#clientes` e `#contato` abrem a seção correspondente do portfólio guiado. O botão Voltar do navegador permite retornar à seleção. O mapa no guia e o botão Voltar ao portfólio na ilha continuam disponíveis.
+- `ModePicker.jsx` e `ModePicker.css` seguem as proporções do cartão `PenguinLarge` local, com fundo, moldura, realce e fonte FaceFront originais. O editor usa moletom vermelho, fones e claquete. O pinguim interativo usa a cor aqua do jogo, cachecol, boné com hélice e joystick. A aparência dos cartões não altera a personalização dos visitantes.
+- `scripts/import-interface.ps1` exporta os três PNGs de login e o item 5420 para `public/media/ui/`. O componente `PaperDoll.jsx` é compartilhado entre a entrada, Destaques e o cartão do jogador. A tela de entrada não solicita os sprites de movimento ou o áudio da ilha. Nenhuma arte foi gerada por IA.
+- Validação local com build de produção, testes de rotas, animações e áudio, Chrome em PT e EN, teclado, mouse e toque emulado. Sem publicação.
+
+## 67. Visitante, ROB e livros do modo interativo — 17/12/2026
+
+- O visitante controla um pinguim azul sem nome, inicialmente sem acessórios. O cartão **Meu pinguim** personaliza apenas esse personagem. As falas automáticas ficam com o ROB no Centro. As mensagens digitadas pelo visitante aparecem no próprio pinguim.
+- O ROB fica provisoriamente no Centro em (1035, 631). Ainda falta definir a posição definitiva e o que acontece ao clicar nele. Na Balada, o ROB fica atrás da mesa do DJ em (657, 310), sem legenda. O atalho de Projetos do canto inferior direito foi retirado. A mesa e a navegação superior mantêm o acesso aos projetos.
+- O script `scripts/import-rob.ps1` extrai o quadro frontal do item 4145 do acervo local e ajusta a paleta da roupa para cinza e vermelho, com sinos prateados, conforme a referência. O resultado fica em `public/media/penguin/reindeer.png`. Nenhuma imagem foi gerada por IA.
+- O envelope abre diretamente os postais de clientes. O livro da Loja abre as capas **Vídeos** e **Shorts** lado a lado. Cada capa tem sua própria dobra animada. O canto superior do livro aberto volta às capas e o X da seleção retorna à sala. Os contatos continuam disponíveis no balcão da Loja e no menu superior.
+- `IslandReader` reutiliza `ClientMail` e `ProjectCatalog` sobre a sala atual. O modo guiado mantém a interação anterior. Vídeos exibe “Em breve” enquanto não houver trabalhos horizontais.
+- Validação local com build de produção, testes de rotas, animações e áudio e verificação no Chrome em 1366×860, 390×844 e 844×390 com mouse, teclado e toque emulado. Conferidos também o fechamento e a reabertura dos postais e dos catálogos no guia. Sem publicação.
+
+## 68. Personagens nas quatro salas e fechamento dos livros — 17/12/2026
+
+- No modo interativo, saíram as etiquetas amarelas ao passar o mouse e a elipse azul que marcava o destino de um clique. As animações das salas e o anel do visitante continuam ativos.
+- Cada capa da Loja usa o X dobrável original `folio-close_right` no canto superior direito. Clicar em qualquer X, na capa ou dentro de um catálogo, fecha os livros e devolve o controle ao visitante na Loja. Clicar no restante da capa abre o livro correspondente. Esc dentro do livro volta à seleção e Esc na seleção volta à sala. O modo guiado conserva o comportamento anterior.
+- ROB e anaxts9 aparecem nas quatro salas. Na Cafeteria, ROB está perto das mesas. Na Loja, os dois ficam no espaço central. Na Balada, anaxts9 dança na pista e ROB permanece atrás da mesa do DJ. Clicar em anaxts9 abre Clientes. ROB continua sem ação de clique definida.
+- Build de produção e testes de rotas, animações e áudio aprovados. Verificação no Chrome com mouse, teclado e toque emulado em retrato e paisagem, incluindo o retorno à sala pelos dois X e a navegação do guia. Sem publicação.
+
+## 69. Cartão e inventário do visitante — 17/12/2026
+
+- No modo interativo, clicar no visitante ou em **Meu pinguim** abre o cartão com o inventário expandido. A seta recolhe o painel. As duas abas do cartão recolhido abrem todos os itens ou os favoritos. O X e Esc fecham o cartão. É possível arrastar pelo título no computador. No celular em retrato, o inventário fica abaixo do cartão.
+- São 233 opções do acervo local, entre elas 125 peças animadas (incluindo 36 cabelos), 12 cores, 36 fundos, 12 pins e 48 bandeiras. A primeira linha reúne o preto, a roupa de rena e o fundo azul de flocos da referência. O visitante começa azul e sem nome. O botão de ajuda permite restaurar essa aparência, acenar e dançar.
+- Busca, categorias, peças em uso, favoritos por estrela e paginação por setas ou roda do mouse. Outra peça na mesma posição substitui a anterior. Clicar novamente no item ou diretamente na roupa do retrato a remove. Fundos, pins e bandeiras aparecem só no cartão. O visual e os favoritos acompanham o visitante entre salas até recarregar a página.
+- As peças são gratuitas e o saldo exibido é zero. Os selos contam as quatro salas visitadas durante a exploração e dão acesso ao mapa. O guarda-roupa guiado e os NPCs seguem independentes.
+- O módulo `src/data/visitorWardrobe.js` define as peças e a ordem das camadas. Para reconstruir os recursos a partir do acervo local, executar `node scripts/import-visitor.mjs` e depois `powershell -File scripts/import-rob.ps1 -Visitor` para aplicar a paleta cinza e vermelha à roupa 4145. As animações são carregadas sob demanda. Nenhuma imagem gerada por IA.
+- Build aprovado, com testes de inventário (`node scripts/test-visitor.mjs`), rotas, áudio e animações. No Chrome, verificados os tamanhos 1366×860, 390×844 e 844×390, com mouse, teclado e toque emulado. Sem publicação.

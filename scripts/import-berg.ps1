@@ -33,11 +33,8 @@ try {
   # on itself, and the black horizon crosses it in several places.
   $cut = [Drawing.Drawing2D.GraphicsPath]::new()
   $rim = [Drawing.Drawing2D.GraphicsPath]::new()
-  $ink = [Drawing.Pen]::new([Drawing.Color]::Black, 2.8)
   try {
-    $ink.LineJoin = [Drawing.Drawing2D.LineJoin]::Round
-    $ink.EndCap = [Drawing.Drawing2D.LineCap]::Round
-    $rim.AddBezier(353,267,351,257,351,242,354,232)
+    $rim.AddBezier(353,267,350,257,350,238,354,232)
     $rim.AddBezier(354,232,368,227,396,246,414,249)
     $rim.AddBezier(414,249,426,250,448,235,451,216)
     $rim.AddBezier(451,216,452,210,450,203,447,197)
@@ -53,14 +50,23 @@ try {
     $cut.AddBezier(670,260,970,240,1230,247,1560,344)
     $cut.AddLine(1560,344,1560,0)
     $cut.CloseFigure()
-    $g.TranslateTransform(-18,-18)
+    $g.TranslateTransform(-18,-20)
     $g.CompositingMode = [Drawing.Drawing2D.CompositingMode]::SourceCopy
     $g.FillPath([Drawing.Brushes]::Transparent,$cut)
     $g.CompositingMode = [Drawing.Drawing2D.CompositingMode]::SourceOver
-    # Restore the outer half of the ink removed along with the horizon.
-    $g.DrawPath($ink,$rim)
+    # Join the two small return curves where the horizon crossed the ink.
     $g.ResetTransform()
-  } finally { $cut.Dispose(); $rim.Dispose(); $ink.Dispose() }
+    $g.TranslateTransform(-18,-18)
+    $outline = [Drawing.Pen]::new([Drawing.Color]::Black,3.3)
+    $outline.StartCap = $outline.EndCap = [Drawing.Drawing2D.LineCap]::Round
+    try {
+      $g.DrawBezier($outline,355,273,351,261,349,239,354,233)
+      $g.DrawBezier($outline,354,233,357,229,367,232,377,235)
+      $g.DrawBezier($outline,440,235,453,223,453,207,447,197)
+      $g.DrawBezier($outline,447,197,451,194,459,193,465,194)
+    } finally { $outline.Dispose() }
+    $g.ResetTransform()
+  } finally { $cut.Dispose(); $rim.Dispose() }
 
   # Blend only open water into the Cove. Leave the ice and ink opaque.
   for ($x = 0; $x -lt 1520; $x++) {

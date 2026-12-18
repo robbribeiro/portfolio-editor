@@ -96,16 +96,11 @@ try {
   try {
     $land.TranslateTransform(0,220)
     $land.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-    foreach ($pine in @(@(88,40,140),@(-68,-32,205),@(1450,-167,180),@(1348,-112,176))) {
+    foreach ($pine in @(@(88,40,140),@(-68,-32,205))) {
       $land.DrawImage($tree,$pine[0],$pine[1],$pine[2],[int]($pine[2]*$tree.Height/$tree.Width))
     }
     Draw-TownProp cove rock_1 39 145 92
     Draw-TownProp cove rock_2 122 152 58
-    Draw-TownProp plaza lamp 1232 -158 153
-    Draw-TownProp shack fence 1248 -9 206
-    Draw-TownProp cove rock_2 1433 55 65
-    Draw-TownProp village sled 915 -58 97
-    Draw-TownProp forts snowballs 870 7 49
     $land.DrawImageUnscaled($scene,0,0)
     $landscape.Save("$root/public/media/hero/town.png",[Drawing.Imaging.ImageFormat]::Png)
   } finally {

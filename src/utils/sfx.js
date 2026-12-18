@@ -1,100 +1,95 @@
-// Lightweight synthesized game UI SFX via Web Audio API (muted by default)
-class SoundFX {
-  constructor() {
-    this.enabled = false;
-    this.ctx = null;
-    this.lastStep = 0;
-  }
+import audio from "../engine/audio.json" with { type: "json" };
 
-  ensureCtx() {
-    if (!this.enabled) return null;
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
-    }
-    if (this.ctx.state === "suspended") {
-      this.ctx.resume().catch(() => {});
-    }
-    return this.ctx;
-  }
+// Match perceived levels without modifying the original MP3s.
+const volume = { coffee: 0.32, dance: 0.19, shop: 0.35 };
+const buffers = new Map();
+const sources = new Set();
+let context;
+let visit = null;
+let videoActive = false;
 
-  setEnabled(val) {
-    this.enabled = !!val;
-    if (this.enabled) this.playClick();
-  }
-
-  playClick() {
-    const ctx = this.ensureCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(760, now + 0.055);
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.08);
-  }
-
-  playHover() {
-    const ctx = this.ensureCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(640, now);
-    osc.frequency.exponentialRampToValueAtTime(720, now + 0.03);
-    gain.gain.setValueAtTime(0.035, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.045);
-  }
-
-  playStep() {
-    const ctx = this.ensureCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    if (now - this.lastStep < 0.22) return;
-    this.lastStep = now;
-    // Soft snow crunch / playful waddle tap
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(190 + Math.random() * 40, now);
-    osc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
-    gain.gain.setValueAtTime(0.045, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.06);
-  }
-
-  playDoor() {
-    const ctx = this.ensureCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    [392, 523.25, 659.25].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now + i * 0.055);
-      gain.gain.setValueAtTime(0.065, now + i * 0.055);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.16);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + i * 0.055);
-      osc.stop(now + i * 0.055 + 0.17);
-    });
+// Call synchronously from the map or sound button, including on mobile Safari.
+function unlock() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  try {
+    context ??= new Audio();
+    if (context.state !== "running") context.resume().catch(console.warn);
+  } catch (error) {
+    console.warn("Áudio indisponível", error);
   }
 }
 
-export const sfx = new SoundFX();
+function load(name) {
+  if (!buffers.has(name)) {
+    const pending = import(`./roomAudio/${name}.js`)
+      .then(m => {
+        const raw = atob(m.default);
+        const bytes = new Uint8Array(raw.length);
+        for (let i=0; i<raw.length; i++) bytes[i]=raw.charCodeAt(i);
+        return bytes.buffer;
+      })
+      .then(bytes => context.decodeAudioData(bytes))
+      .catch(error => {
+        if (buffers.get(name) === pending) buffers.delete(name);
+        console.warn("Falha ao carregar áudio", name, error);
+      });
+    buffers.set(name, pending);
+  }
+  return buffers.get(name);
+}
+
+async function play(name, loop = false) {
+  const current = visit;
+  if (!current || !name) return;
+  const buffer = await load(name);
+  // An earlier visit can finish decoding after a map jump, even to the same room.
+  if (!buffer || current !== visit || (!loop && (document.hidden || videoActive))) return;
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  source.loop = loop;
+  gain.gain.value = volume[name] ?? 0.55;
+  source.connect(gain).connect(context.destination);
+  sources.add(source);
+  source.onended = () => {
+    sources.delete(source);
+    source.disconnect();
+    gain.disconnect();
+  };
+  source.start();
+}
+
+function syncPlayback() {
+  if (!context) return;
+  const paused = !visit || document.hidden || videoActive;
+  (paused ? context.suspend() : context.resume()).catch(console.warn);
+}
+
+function enter(room) {
+  if (!context) return;
+  visit = { room };
+  document.addEventListener("visibilitychange", syncPlayback);
+  syncPlayback();
+  if (audio.music[room]) play(room, true);
+  // These five short sounds total less than 100 KiB and need to hit a specific frame.
+  for (const name of [...Object.keys(audio.props), ...Object.values(audio.emotes)]) load(name);
+  return () => {
+    visit = null;
+    document.removeEventListener("visibilitychange", syncPlayback);
+    for (const source of sources) source.stop();
+    sources.clear();
+    syncPlayback();
+  };
+}
+
+export const sfx = {
+  unlock,
+  enter,
+  clearCache: () => buffers.clear(),
+  effect: name => play(name),
+  setVideoActive(active) {
+    videoActive = active;
+    syncPlayback();
+  },
+};

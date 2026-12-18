@@ -224,12 +224,16 @@ export function ProjectsOverlay({ t, lang, onClose }) {
   const page = Math.floor(index / size);
   const pages = Math.ceil(works.length / size);
   useEffect(() => {
+    if (active == null) return;
+    sfx.setVideoActive(true);
+    return () => sfx.setVideoActive(false);
+  }, [active]);
+  useEffect(() => {
     const resize = () => setSize(pageSize());
     window.addEventListener("resize",resize);
     return () => window.removeEventListener("resize",resize);
   },[]);
   function move(next) {
-    sfx.playClick();
     setIndex(next * size);
     setActive(null);
   }
@@ -302,7 +306,6 @@ export function ContactPanel({ lang, t }) {
   const [status,setStatus] = useState("");
   const pt = lang === "pt";
   async function copyDiscord() {
-    sfx.playClick();
     if (CONTACT.discordUrl) {
       window.open(CONTACT.discordUrl,"_blank","noopener,noreferrer");
       return;
@@ -341,7 +344,6 @@ export function MapOverlay({ scene, lang, t, onJump, onClose }) {
   const rooms = ["plaza","cafe","dance-club","loja"];
   const label = id => id === "plaza" ? t.plazaName : t.buildings[id].sub;
   const jump = id => {
-    sfx.playDoor();
     if (scene !== id) onJump(id);
     onClose();
   };

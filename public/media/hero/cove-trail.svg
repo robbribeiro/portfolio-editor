@@ -1,39 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -280 1520 460">
-  <!-- The Town exit is at y=-104. The two handrails start at (207,158) and (262,158). -->
-  <path fill="#fff" d="M0-107Q412-131 619-105T1270-128L1520-109V181H0Z"/>
-  <!-- Banks along the bend, left open where the road crosses into Town. -->
-  <path fill="#d7deea" d="M-6-97Q121-111 279-72Q363-49 479-78C366-4 230 18 197 101Q184 123 195 158H-6Z"/>
-  <path fill="#aebdcd" d="M0-16Q97-6 157 21Q224 27 270 6C215 31 166 83 160 135H0Z"/>
-  <path fill="#fff" stroke="#111" stroke-width="3" d="M-8-66Q83-100 187-56Q242-55 263-27C290-22 309-10 300 1Q289 10 246 19Q179 29 172 80L-8 114Z"/>
-  <path fill="#c2cbd9" d="M0-42Q135-62 200-30Q246-39 269-10Q296-6 296 1Q281 10 246 16Q180 24 170 73L0 109Z"/>
-  <path fill="#e0e6ee" d="M255 158Q266 83 389 34Q466 9 517-41Q664-84 799-66Q972-117 1159-90L1525-157V160Z"/>
-  <path fill="#b3bfce" d="M278 158C294 82 441 45 455 38L513 85Q419 116 369 145Z"/>
-  <path fill="#fff" stroke="#101010" stroke-width="3" d="M276 143Q284 119 321 114Q331 85 383 80Q420 52 462 76L471 145L292 163Z"/>
-  <path fill="#c5d0dd" d="M279 143Q301 118 333 121Q349 102 380 103L411 139L297 160Z"/>
-  <!-- Snow on top of the cliff continues under the pines. -->
-  <path fill="#fff" stroke="#101010" stroke-width="3.5" d="M385 27Q411 4 449-8Q473-41 535-42Q574-68 646-53Q716-94 845-52Q950-73 1054-38Q1153-91 1263-77C1346-121 1463-102 1524-89V80L408 81"/>
-  <path fill="#d0d9e5" d="M586-35Q674-71 756-44Q837-41 866-13Q932-51 1047-22C1176-66 1315-72 1478-56L1520-47V54H755Q720-15 586-35Z"/>
-  <path fill="#fff" d="M399 23Q565-20 788 14Q869 43 914 29L1062 22Q1149-1 1225-22Q1391-50 1521-8V45L857 73L539 35Z"/>
-  <path fill="#fff" d="M0 144Q99 127 156 148L193 158H205L204 168H140Z"/>
-  <!-- Pairs of tracks tighten as the trail reaches the far end of the stairs. -->
-  <g fill="#b8c5d5">
-    <ellipse cx="684" cy="-130" rx="12" ry="5" transform="rotate(-18 684 -130)"/>
-    <ellipse cx="654" cy="-106" rx="12" ry="5" transform="rotate(-19 654 -106)"/>
-    <ellipse cx="597" cy="-101" rx="11" ry="5" transform="rotate(-17 597 -101)"/>
-    <ellipse cx="562" cy="-76" rx="11" ry="5" transform="rotate(-20 562 -76)"/>
-    <ellipse cx="507" cy="-68" rx="10" ry="4.5" transform="rotate(-18 507 -68)"/>
-    <ellipse cx="478" cy="-43" rx="10" ry="4.5" transform="rotate(-24 478 -43)"/>
-    <ellipse cx="431" cy="-36" rx="9" ry="4" transform="rotate(-20 431 -36)"/>
-    <ellipse cx="404" cy="-12" rx="9" ry="4" transform="rotate(-25 404 -12)"/>
-    <ellipse cx="363" cy="1" rx="8" ry="4" transform="rotate(-24 363 1)"/>
-    <ellipse cx="339" cy="24" rx="8" ry="4" transform="rotate(-29 339 24)"/>
-    <ellipse cx="302" cy="38" rx="7.5" ry="4" transform="rotate(-29 302 38)"/>
-    <ellipse cx="287" cy="63" rx="7.5" ry="4" transform="rotate(-37 287 63)"/>
-    <ellipse cx="257" cy="80" rx="7" ry="3.8" transform="rotate(-45 257 80)"/>
-    <ellipse cx="250" cy="104" rx="6.5" ry="3.8" transform="rotate(-55 250 104)"/>
-    <ellipse cx="231" cy="122" rx="6" ry="3.7" transform="rotate(-65 231 122)"/>
-    <ellipse cx="794" cy="-6" rx="81" ry="12"/>
-    <ellipse cx="712" cy="-20" rx="43" ry="10"/>
-    <ellipse cx="160" cy="122" rx="35" ry="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -280 1520 460" preserveAspectRatio="none">
+  <!-- Coordinates relative to the Cove. The Town ends at -104 and the
+       stair rails emerge at (207,158) and (262,158). -->
+  <defs>
+    <linearGradient id="snow" x2="0" y2="1">
+      <stop stop-color="#e0e2f1"/>
+      <stop offset=".55" stop-color="#f4f6fa"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <linearGradient id="path" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".43" stop-color="white"/>
+    </linearGradient>
+    <linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="462" x2="565">
+      <stop stop-color="#d0d7eb"/>
+      <stop offset="1" stop-color="#d9ddf1"/>
+    </linearGradient>
+    <linearGradient id="bank" x2=".1" y2="1">
+      <stop stop-color="#d8dfea"/>
+      <stop offset="1" stop-color="#a8b6c7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- The road curves away from the plaza and narrows at the stairs. -->
+  <path fill="url(#snow)" d="M0-106H1520V180H0Z"/>
+  <path fill="url(#shade)" d="M450-107H565C578-82 536-68 493-58 385-34 250 13 215 86L154 126 66-88Z"/>
+  <path fill="#cdd5ea" d="M928-107H1190V16L611 43 274 154C297 81 449 16 554-8 712-46 877-45 928-107Z"/>
+  <path fill="url(#path)" d="M190 160C170 101 228 43 333 4 489-54 652-53 656-187L883-187C860-32 627-54 435 13Q249 77 258 160Z"/>
+
+  <!-- Continue both ink lines of the Town snowbanks into the bend. -->
+  <g stroke="#08090c" stroke-linejoin="round" stroke-linecap="round" fill="white">
+    <path stroke-width="4" d="M462-107C471-80 439-68 395-60 349-52 316-43 290-23 272-9 253 16 176 33L-5 77L-5-107" />
+    <path stroke-width="3.2" d="M1059-106C1031-70 987-68 955-63Q929-61 912-43L1525 80V-106"/>
   </g>
+  <path fill="#c7d0dc" d="M0-64C108-100 224-98 276-71 329-82 356-63 395-62 310-54 259-3 240 14L0 82Z"/>
+  <path fill="#acb9c9" d="M0-39C79-63 236-61 299-33 258-5 224 27 178 55L0 109Z"/>
+
+  <!-- Low drift beside the sign and the opposite bank of the landing. -->
+  <path fill="white" stroke="#101013" stroke-width="3.4" d="M-8-66Q83-100 187-56Q242-55 263-27C290-22 310-10 300 1Q289 10 246 19C195 31 171 83 184 120"/>
+  <path fill="url(#bank)" d="M0-42Q135-62 200-30Q246-39 269-10Q296-6 296 1Q281 10 246 16C190 29 166 84 181 120L0 153Z"/>
+  <path fill="#afbccc" d="M86 146Q165 132 182 93C200 68 251 44 305 27 237 65 191 97 202 159Z"/>
+  <path fill="#bbc6d6" d="M266 159C275 87 405 35 486 15L445 126 294 160Z"/>
+  <path fill="white" stroke="#101010" stroke-width="3" d="M276 149Q284 119 321 114Q331 85 383 80Q420 52 462 76L471 145L292 163Z"/>
+  <path fill="#c5d0dd" d="M277 149Q301 118 333 121Q349 102 380 103L411 143L297 160Z"/>
+
+  <!-- The near cliff covers the lower edge, leaving a white lip of snow. -->
+  <path fill="white" stroke="#101010" stroke-width="3.5" stroke-linejoin="round" d="M380 34Q402 8 446-4Q477-40 535-42Q574-68 646-53Q716-94 845-52Q950-73 1054-38Q1153-91 1263-77C1346-121 1463-102 1524-89V90H397Z"/>
+  <path fill="url(#bank)" d="M450-2Q505-34 547-30Q585-52 648-39Q715-73 802-41Q856-48 889-12Q942-42 1047-22C1176-66 1315-72 1478-56L1520-47V69H788C657 7 592-13 450-2Z"/>
+  <path fill="#a6b4c4" d="M667-15Q727-40 790-31Q855-34 881-10Q802-14 764-9Q710-4 667-15Z"/>
+  <path fill="white" d="M385 32C434 5 549-32 715 14Q859 53 914 29L1062 22Q1149-1 1225-22Q1391-50 1521-8V103H407Z"/>
+  <path fill="white" d="M0 128Q83 104 155 134Q189 139 205 157L204 168H0Z"/>
 </svg>

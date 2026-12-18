@@ -10,7 +10,7 @@
   width:46.4%; aspect-ratio:464/648; z-index:1;
   background:url(/media/ui/card-bg-player.png) center/contain no-repeat;
 }
-.highlight-profile .rob-photo { inset:18.2% 5.65% 18.85%; border-radius:5%; background:url(/media/ui/photo-9250.png) center/cover; }
+.highlight-profile .rob-photo { inset:18.2% 5.65% 18.85%; border-radius:5%; background:url(/media/ui/card-photo.png) center/cover; }
 .guide .highlight-profile h2 {
   position:absolute; inset:10.7% 18% auto; text-align:center;
   font:700 7.25cqw/1.1 var(--font-body);
@@ -26,7 +26,9 @@
   width:12.07cqw; aspect-ratio:1;
   background:url(/media/ui/blue-button.png) center/contain no-repeat;
 }
-.profile-x { position:absolute; right:5.8%; top:9.2%; }
+.profile-x { position:absolute; right:5.8%; top:9.2%; border-radius:50%; }
+.highlight-inventory { pointer-events:none; }
+.highlight-inventory > * { pointer-events:auto; }
 .profile-x::before {
   content:""; position:absolute; inset:21%;
   background:url(/media/ui/profile-blue-x.png) center/contain no-repeat;
@@ -36,6 +38,12 @@
 }
 .profile-total { left:9%; gap:1.8cqw; font-size:5.1cqw; }
 .profile-total img { width:7.1cqw; }
+.wardrobe-reset {
+  left:5.5%; width:40%; height:9%; bottom:5.5%; justify-content:center;
+  color:white; font:800 4.9cqw var(--font-display);
+  background:url(/media/ui/folio-window-button.png) center/100% 100% no-repeat;
+}
+.wardrobe-reset:hover { background-image:url(/media/ui/folio-window-button-hover.png); }
 .profile-links { right:7%; gap:1.6cqw; }
 .profile-links a {
   position:relative; display:grid; place-items:center; border-radius:50%; width:14cqw;
@@ -58,14 +66,20 @@
   background:url(/media/ui/profile-inventory-bg.png) center/100% 100% no-repeat;
 }
 .inventory-tab {
-  position:absolute; z-index:-3; left:74.5%; top:25%; width:38.8%; aspect-ratio:208/44;
+  position:absolute; left:86.9%; top:22%; width:20.8%; aspect-ratio:208/44;
   transform:rotate(-90deg);
   background:url(/media/ui/profile-tab.png) center/contain no-repeat;
 }
+.inventory-tab[data-tab="wardrobe"] { top:53%; }
+/* The tab is rotated. Extend its touch target outwards into the snow. */
+.inventory-tab::before { content:""; position:absolute; inset:0 0 -16px; }
 .inventory-tab::after {
-  content:""; position:absolute; inset:0; transform:rotate(180deg);
+  content:""; position:absolute; inset:0;
   background:url(/media/ui/profile-tab-arrow.png) center 58%/10% auto no-repeat;
 }
+.inventory-tab[aria-pressed="true"]::after { transform:rotate(180deg); }
+.inventory-tab:is(:hover,:focus-visible) { filter:brightness(1.2); }
+.inventory-tab:active { filter:brightness(.9); }
 .inventory-search,.inventory-sort {
   position:absolute; display:flex; align-items:center; justify-content:center;
   left:10.3%; width:55%; height:7.06%; border-radius:99px; font-size:4.5cqw;
@@ -84,15 +98,44 @@
 .inventory-sort { bottom:1.9%; }
 .inventory-sort button { width:100%; height:100%; border-radius:inherit; }
 .inventory-sort button:hover { background:url(/media/ui/profile-inventory-sort-button-hover.png) center/100% 100% no-repeat; }
+.wardrobe-groups {
+  position:absolute; bottom:1.65%; left:2%; width:84%; height:7.6%;
+  display:grid; grid-template-columns:1fr 1fr 1fr .85fr; gap:.65cqw;
+}
+.wardrobe-groups:lang(en) { grid-template-columns:1fr .66fr 1.5fr .86fr; }
+.wardrobe-groups button {
+  font:800 4cqw/1 var(--font-display);
+  background:url(/media/ui/profile-inventory-sort-button.png) center/100% 100% no-repeat;
+}
+.wardrobe-groups button:hover { background-image:url(/media/ui/profile-inventory-sort-button-hover.png); }
+.wardrobe-groups button[aria-pressed="true"] {
+  background-image:url(/media/ui/folio-window-button.png); color:white;
+}
 .inventory-grid {
   position:absolute; left:1.9%; top:11.4%; width:72.4%;
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.49cqw;
 }
-.inventory-empty,.inventory-video { position:relative; aspect-ratio:1; }
+.inventory-empty,.inventory-video,.inventory-piece { position:relative; aspect-ratio:1; }
 .inventory-empty { background:url(/media/ui/profile-large-box-empty.png) center/97% no-repeat; }
-.inventory-video {
+.inventory-video,.inventory-piece {
   background:url(/media/ui/profile-large-box.png) center/contain no-repeat;
   border-radius:8%; color:white;
+}
+.inventory-piece img { width:88%; margin:auto; }
+.inventory-piece:is(:hover,:focus-visible),.inventory-piece[aria-pressed="true"] {
+  background-image:url(/media/ui/large-box-hover.png);
+}
+.inventory-piece[aria-pressed="true"]::after {
+  content:""; position:absolute; right:-3%; top:-6%; width:28%; aspect-ratio:1;
+  background:url(/media/ui/profile-badge-star.png) center/contain no-repeat;
+}
+.inventory-piece:is(:hover,:focus-visible) { z-index:2; }
+.inventory-piece:nth-child(3n+1) .inventory-name { left:0; transform:none; }
+.inventory-piece:nth-child(3n) .inventory-name { left:auto; right:0; transform:none; }
+.inventory-piece:nth-child(n+10) .inventory-name { top:auto; bottom:100%; }
+.inventory-piece:focus-visible .inventory-name { visibility:visible; }
+@media(hover:hover) {
+  .inventory-piece:hover .inventory-name { visibility:visible; }
 }
 .inventory-video > img {
   position:absolute; inset:5%; width:90%; height:90%; border-radius:5%;
@@ -130,13 +173,17 @@
   position:absolute; left:77.25%; top:11.8%; height:70.3%; width:9.7%;
   background:url(/media/ui/profile-inventory-scroll.png) center/100% 100%;
 }
-.inventory-rail::before,.inventory-rail::after {
-  content:""; position:absolute; width:108%; left:-4%; aspect-ratio:1;
+.inventory-rail button {
+  position:absolute; width:108%; left:-4%; aspect-ratio:1;
   background:url(/media/ui/profile-grey-arrow.png) center/57% no-repeat,
     url(/media/ui/grey-button.png) center/contain no-repeat;
 }
-.inventory-rail::before { top:-5%; }
-.inventory-rail::after { bottom:-5%; transform:scaleY(-1); }
+.inventory-rail button:first-child { top:-5%; }
+.inventory-rail button:last-child { bottom:-5%; transform:scaleY(-1); }
+
+.inventory-rail button:disabled { cursor:default; }
+.inventory-rail button:enabled:is(:hover,:focus-visible) { filter:brightness(1.16); }
+.inventory-page { position:absolute; top:86%; left:76%; width:12%; text-align:center; font-size:3.6cqw; }
 
 .portfolio-window.highlight-player {
   width:min(94vw,calc((94dvh - 112px)*9/16 + 38px),510px);
@@ -189,12 +236,21 @@
     left:0; top:6%; width:100%; height:86%; border-radius:7cqw;
     background:#fffffff0; border:.75cqw solid #10162d; box-shadow:0 0 0 1.5cqw white;
   }
-  .inventory-tab,.inventory-grid .inventory-empty:nth-child(n+7) { display:none; }
+  .featured-work .inventory-tab {
+    left:70.6%; width:29.6%; top:11%;
+  }
+  .featured-work .inventory-tab[data-tab="wardrobe"] { top:29%; }
+  .inventory-piece:nth-child(n+4) .inventory-name { top:auto; bottom:100%; }
+  .inventory-page { left:84%; width:14%; top:81%; font-size:4.2cqw; }
   .inventory-grid { top:17%; left:4%; width:78%; gap:2cqw; }
   .inventory-rail { left:86%; width:10%; height:56%; top:20%; }
   .inventory-search,.inventory-sort { left:14%; width:60%; height:12%; font-size:max(16px,5cqw); }
   .inventory-search { top:0; }
   .inventory-sort { bottom:2%; box-shadow:0 0 0 1cqw white,0 0 0 1.7cqw #10162d,0 1.4cqw 0 1.7cqw white; }
+  .wardrobe-groups { left:3%; bottom:1.5%; width:90%; height:13%; }
+  .wardrobe-groups button { font-size:4.6cqw; }
+  .highlight-inventory:has(.wardrobe-groups)::before { height:94%; }
+  .highlight-inventory:has(.wardrobe-groups) .inventory-page { top:78%; }
   .inventory-missing { left:7%; width:72%; }
   .inventory-name { max-width:30cqw; }
 }
