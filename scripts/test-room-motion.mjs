@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { RoomMotion } from "../src/engine/roomMotion.js";
+import { ROOMS } from "../src/rooms/roomsConfig.js";
 import layouts from "../src/rooms/layouts.json" with { type: "json" };
 
 const ms = frame => (frame + 0.1) * 1000 / 24;
@@ -71,6 +72,8 @@ assert.equal(at(dance, find("floor/floor"), 318, true), 1);
 
 const coffee = new RoomMotion("coffee");
 const board = coffee.layers.find(l => l.toggle);
+const chalkboard = ROOMS.cafe.interactables.find(item => item.id === board.hit);
+assert.ok(chalkboard && !chalkboard.overlay && !chalkboard.walkTarget);
 for (const [time, expected] of [[0,[1,2,3,4,5,6,7]], [1000,[7,8,9,10,11,12,1]]]) {
   const ready = coffee.click(board.hit, time, false);
   assert(ready > time + 250);

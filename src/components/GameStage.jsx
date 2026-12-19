@@ -50,8 +50,6 @@ export default function GameStage({
   const roomMotion = useMemo(() => new RoomMotion(room.atlas), [room]);
 
   const canvasRef = useRef(null);
-  const visited = useRef(new Set());
-  useEffect(() => { visited.current.add(scene); }, [scene]);
 
 
   // Live mutable game state for 60fps canvas loop (zero React re-render lag!)
@@ -405,7 +403,6 @@ export default function GameStage({
                 state: npc.state || "idle",
                 colorId: npc.colorId || "pink",
                 items: npc.items || [],
-                name: npc.hideName ? null : npc.name,
               },
               Math.floor(now * FPS / 1000)
             );
@@ -437,6 +434,17 @@ export default function GameStage({
 
       renderables.sort((a, b) => a.depthY - b.depthY);
       for (const item of renderables) item.draw();
+
+      // Yukon draws name tags above the room, independently of character scale.
+      ctx.save();
+      ctx.font = '24px "Penguin Arial", Arial, sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#000";
+      for (const npc of r.npcs || []) {
+        if (npc.name && !npc.hideName) ctx.fillText(npc.name, npc.x, npc.y + 40);
+      }
+      ctx.restore();
 
       // E. Speech & Emote Bubbles (always drawn crisp above penguins!)
       if (speech.current?.until > now) {
@@ -513,6 +521,7 @@ export default function GameStage({
     // The register and phone have separate animations on the same contact counter.
     for (const it of room.interactables || []) {
       if (effect === it.id || ((!art || touch || it.id !== "cafe-chalkboard") && inside(it.hitBox))) {
+        if (!it.walkTarget && !it.overlay) return { kind: "prop", effect: it.id };
         return { kind: "interactable", it, effect: effect ?? it.id };
       }
     }
@@ -647,8 +656,8 @@ export default function GameStage({
           className="block h-full w-full" />
 
         <div className="absolute left-[2%] top-[2%] z-30 flex gap-1" onClick={e => e.stopPropagation()}>
-          <button type="button" className="game-tool game-news" title={t.clientsTitle}
-            onClick={() => onOpenOverlay("clients")} />
+          <button type="button" className="game-tool game-news" title="Club Penguin Times"
+            onClick={() => onOpenOverlay("news")} />
           <button type="button" className="game-tool game-mail" title={lang === "pt" ? "Cartas dos clientes" : "Client postcards"}
             onClick={() => onOpenOverlay("mail")} />
         </div>
@@ -726,10 +735,6 @@ export default function GameStage({
           <DraggablePlayerCard
             playerLook={playerLook}
             onChangeLook={setPlayerLook}
-            onTriggerAction={triggerAction}
-            stamps={visited.current.size}
-            roomCount={Object.keys(ROOMS).length}
-            onMap={() => onOpenOverlay("map")}
             lang={lang}
             onClose={() => setPlayerCardOpen(false)}
           />

@@ -108,13 +108,12 @@ function Drawer({ look, change, lang, group, setGroup, compact }) {
 }
 
 export default function DraggablePlayerCard({
-  playerLook, onChangeLook, onTriggerAction, onClose, onMap, lang, stamps, roomCount,
+  playerLook, onChangeLook, onClose, lang,
 }) {
   const pt = lang==="pt";
   const title = pt ? "Meu pinguim" : "My penguin";
   const [group,setGroup] = useState("all");
   const [tab,setTab] = useState("all");
-  const [help,setHelp] = useState(false);
   const [compact,setCompact] = useState(()=>matchMedia(compactQuery).matches);
   const [pos,setPos] = useState(null);
   const card = useRef(null);
@@ -161,30 +160,12 @@ export default function DraggablePlayerCard({
       <span className="profile-member" aria-hidden="true"/>
       <h2 onPointerDown={startDrag} onPointerMove={move} onLostPointerCapture={()=>{drag.current=null;}}>{title}</h2>
       <button className="profile-x" aria-label={pt ? "Fechar cartão" : "Close card"} onClick={onClose}/>
-      <div className="visitor-coins"><img src="/media/ui/profile-card-coin.png" alt=""/>
-        {pt ? "Suas moedas" : "Your Coins"}: 0
-      </div>
-      <button className="visitor-stamps" onClick={onMap} aria-label={pt ? "Ver mapa das salas" : "View room map"}>
-        <span/><span>{pt ? "Seus selos" : "Your Stamps"}: {stamps}/{roomCount}</span>
-      </button>
-      <button className="visitor-help" aria-label={pt ? "Ajuda e ações" : "Help and actions"}
-        aria-expanded={help} onClick={()=>setHelp(!help)}/>
-      {help && <div className="visitor-tips">
-        <p>{pt ? "Clique em uma peça para vestir ou tirar. Use a estrela para marcar favoritos. Visite cada sala para ganhar um selo." :
-          "Click an item to put it on or take it off. Star your favorites. Visit each room to collect a stamp."}</p>
-        <p>{pt ? "Use o gongo ou o chocalho sem outras peças." : "Wear the gong or cowbell on its own."}</p>
-        <button onClick={()=>{onTriggerAction("wave");onClose();}}>{pt ? "Acenar (W)" : "Wave (W)"}</button>
-        <button onClick={()=>{onTriggerAction("dance");onClose();}}>{pt ? "Dançar (D)" : "Dance (D)"}</button>
-        <button onClick={()=>{onChangeLook({...playerLook,colorId:"blue",items:[],background:9274,pin:null});setHelp(false);}}>
-          {pt ? "Restaurar visual" : "Reset outfit"}
-        </button>
-      </div>}
     </div>
     {["all","favorites"].map(key=> (!tab || key===tab) &&
       <button key={key} className="inventory-tab" data-panel={key} aria-expanded={!!tab}
         aria-label={tab ? (pt ? "Recolher inventário" : "Collapse inventory") : key==="all" ?
           (pt ? "Abrir inventário" : "Open inventory") : (pt ? "Favoritos" : "Favorites")}
-        onClick={()=>{setTab(tab ? null : key);setGroup(key);setHelp(false);}}/>)}
+        onClick={()=>{setTab(tab ? null : key);setGroup(key);}}/>)}
     {tab && <Drawer group={group} setGroup={setGroup} look={playerLook} change={onChangeLook}
       lang={lang} compact={compact}/>}
   </section>;

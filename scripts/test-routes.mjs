@@ -3,8 +3,9 @@ import {walkRoute,isWalkable,pointInPolygon} from "../src/engine/geometry.js";
 import assert from "node:assert/strict";
 for(const r of Object.values(ROOMS)){
  let count=0, turns=0;
- for(const start of [r.defaultSpawn,...Object.values(r.spawnFrom??{}),...r.interactables.map(i=>i.walkTarget)]){
-  for(const item of [...r.triggers,...r.interactables]){
+ const destinations = r.interactables.filter(i=>i.walkTarget);
+ for(const start of [r.defaultSpawn,...Object.values(r.spawnFrom??{}),...destinations.map(i=>i.walkTarget)]){
+  for(const item of [...r.triggers,...destinations]){
    const goal=item.walkTarget, route=walkRoute(r,start,goal);
    assert.deepEqual(route.at(-1),goal,r.id+" "+item.id);
    let a=start;

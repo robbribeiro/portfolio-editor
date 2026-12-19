@@ -102,7 +102,6 @@ export const ROOMS = {
     atlas: "coffee",
     propTargets: { stairs: { x: 1255, y: 820 }, beans: { x: 1012, y: 643 } },
     defaultSpawn: { x: 730, y: 475 },
-    catalog: { overlay: "clients", labelKey: "clientsTitle", theme: "amber" },
     triggers: [
       {
         id: "exit-cafe",
@@ -116,11 +115,9 @@ export const ROOMS = {
     interactables: [
       {
         id: "cafe-chalkboard",
-        labelPt: "Quadro de Clientes & Feedbacks",
-        labelEn: "Clients & Feedback Board",
+        labelPt: "Virar quadro",
+        labelEn: "Flip chalkboard",
         hitBox: { x: 947, y: 146, w: 214, h: 395 },
-        walkTarget: { x: 805, y: 467 },
-        overlay: "clients",
       },
     ],
     npcs: [

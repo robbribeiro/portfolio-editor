@@ -17,37 +17,10 @@
   text-align:center; font:bold 6.95cqw/1 Arial,sans-serif; cursor:grab; touch-action:none;
 }
 .visitor-card .highlight-profile h2:active { cursor:grabbing; }
-.visitor-card .profile-x:hover, .visitor-help:hover, .visitor-stamps:hover span:first-child {
+.visitor-card .profile-x:hover {
   background-color:transparent; filter:brightness(1.18);
 }
 .visitor-card .profile-x:active { background-image:url(/media/ui/blue-button-active.png); }
-.visitor-coins, .visitor-stamps {
-  position:absolute; display:flex; align-items:center; left:8.9%; height:8.4%;
-  gap:1.65cqw; font-size:5.05cqw; white-space:nowrap;
-}
-.visitor-coins { bottom:10.7%; }
-.visitor-coins img { width:6.1cqw; margin-inline:3cqw; }
-.visitor-stamps { bottom:3.3%; }
-.visitor-stamps span:first-child, .visitor-help {
-  position:relative; width:12.1cqw; aspect-ratio:1; border-radius:50%;
-  background:url(/media/ui/blue-button.png) center/contain no-repeat;
-}
-.visitor-stamps span:first-child::after, .visitor-help::after {
-  content:""; position:absolute; inset:20%; transform:rotate(-14deg);
-  background:url(/media/ui/profile-stamps-icon.png) center/contain no-repeat;
-}
-.visitor-help { position:absolute; right:9.6%; bottom:7%; }
-.visitor-help::after { background-image:url(/media/ui/profile-help-icon.png); }
-.visitor-tips {
-  position:absolute; inset:18.2% 5.65% 18.85%; background:#003362ed; color:white;
-  display:flex; flex-direction:column; justify-content:center; align-items:center;
-  border-radius:5%; text-align:center; font-size:4.3cqw; padding:5%; gap:2.5cqw;
-}
-.visitor-tips button {
-  width:75%; height:10cqw; font:bold 4.5cqw var(--font-body);
-  background:url(/media/ui/folio-window-button.png) center/100% 100% no-repeat;
-}
-.visitor-tips button:hover { background-image:url(/media/ui/folio-window-button-hover.png); }
 .visitor-card .inventory-tab {
   z-index:0; width:20.8%; left:37.2%; top:27.5%;
 }

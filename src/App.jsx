@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import GuidedPortfolio from "./components/GuidedPortfolio";
 import ModePicker from "./components/ModePicker";
 import IslandReader from "./components/IslandReader";
+import Newspaper from "./components/Newspaper";
 import {
   ClientsOverlay,
   ContactOverlay,
@@ -54,7 +55,11 @@ export default function App() {
     if (!explore) document.querySelector(".guide-switch")?.focus({ preventScroll:true });
   }, [explore]);
   const [roomState, setRoomState] = useState({ scene: "plaza", prev: null });
-  const [overlay, setOverlay] = useState(null);
+  const [windowState, setOverlay] = useState(null);
+  const inNews = windowState === "news" || !!windowState?.fromNews;
+  const overlay = windowState?.fromNews ? windowState.target : windowState;
+  const closeOverlay = () => setOverlay(inNews ? "news" : null);
+  const openSection = target => setOverlay(inNews && target ? { fromNews:true, target } : target);
   const [videoActive, setVideoActive] = useState(false);
   const [lang, setLang] = useState(() => {
     const b = (navigator.language || "pt").toLowerCase();
@@ -103,21 +108,22 @@ export default function App() {
         onToggleSfx={handleToggleSfx}
         t={t}
       >
+        {inNews && <Newspaper lang={lang} open={openSection} visible={overlay === "news"} />}
         {creator && <IslandReader type="creator" creator={creator} lang={lang} t={t}
-          onVideoChange={setVideoActive} onClose={() => setOverlay(null)} />}
+          onVideoChange={setVideoActive} onClose={closeOverlay} />}
         {(overlay === "mail" || overlay === "books" || overlay === "rob") &&
           <IslandReader key={overlay} type={overlay} lang={lang} t={t}
-            onVideoChange={setVideoActive} onClose={() => setOverlay(null)} />}
-        {overlay === "clients" && <ClientsOverlay onProjects={() => setOverlay("books")} lang={lang} t={t} onClose={() => setOverlay(null)} />}
+            onVideoChange={setVideoActive} onClose={closeOverlay} />}
+        {overlay === "clients" && <ClientsOverlay onProjects={() => openSection("books")} lang={lang} t={t} onClose={closeOverlay} />}
         {overlay === "contact" && (
-          <ContactOverlay lang={lang} t={t} onClose={() => setOverlay(null)} />
+          <ContactOverlay lang={lang} t={t} onClose={closeOverlay} />
         )}
         {overlay === "map" && (
           <MapOverlay lang={lang}
             scene={roomState.scene}
             t={t}
             onJump={(r) => handleChangeScene(r)}
-            onClose={() => setOverlay(null)}
+            onClose={closeOverlay}
           />
         )}
 

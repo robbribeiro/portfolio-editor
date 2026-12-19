@@ -120,14 +120,5 @@ export function drawPenguin(ctx, p, tick = 0) {
     const staticPose = poses && !poses[frame] && !poses[frame.replace(/_\d+$/, "_2")];
     layer(item,staticPose ? frame.replace(/_\d+$/, "_1") : frame);
   }
-  if (p.name) {
-    ctx.font = 'bold 15px Arial, sans-serif';
-    ctx.textAlign = "center";
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "white";
-    ctx.strokeText(p.name,0,35);
-    ctx.fillStyle = "#101825";
-    ctx.fillText(p.name,0,35);
-  }
   ctx.restore();
 }
