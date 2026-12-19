@@ -1,5 +1,4 @@
 import SurfBreak from "./SurfBreak";
-import { DiscordIcon } from "./RoomOverlays";
 import "./ClientFlyer.css";
 
 // The horizontal rails stay at their natural height as the review grows.
@@ -119,7 +118,6 @@ export default function ClientFlyer({creators,lang,t}) {
           </a>
           <blockquote>
             “{typeof c.comment==="string"?c.comment:c.comment[lang]}”
-            <footer><DiscordIcon/>{t.viaDiscord}</footer>
           </blockquote>
         </article>;
       })}

@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { DiscordIcon } from "./RoomOverlays";
 import PageCorner from "./PageCorner";
 import "./ClientMail.css";
 
@@ -42,7 +41,6 @@ export default function ClientMail({ creators, lang, t, onClose }) {
       <div className="mail-letter">
         <p><img src="/media/ui/mailbook-send.png" alt="" />{pt ? "Para Rob" : "To Rob"}</p>
         <blockquote>{message}</blockquote>
-        <footer><DiscordIcon />{t.viaDiscord}</footer>
       </div>
       {[[-1, pt ? "Carta anterior" : "Previous postcard"], [1, pt ? "Próxima carta" : "Next postcard"]].map(([step, label]) => (
         <button key={step} className={step < 0 ? "mail-back" : "mail-forward"} aria-label={label}
