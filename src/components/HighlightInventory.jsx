@@ -146,7 +146,7 @@ export function RobCard({ lang, t, onClose }) {
   const pt = lang === "pt";
   return <div className="featured-work creator-card rob-card" data-expanded={expanded}>
     <Profile title="ROB" lang={lang} onClose={onClose} subtitle={pt ? "Editor de vídeos" : "Video editor"}
-      outfit={{color:"#333333", body:4145, background:9274}}>
+      outfit={{color:"#333333", feet:6044, body:4958, head:1066, hand:752, background:9236}}>
       <a href={CONTACT.xUrl} target="_blank" rel="noopener noreferrer" aria-label={pt ? "Perfil no X" : "X profile"}>
         <img src="/media/ui/emotes-1.png" alt=""/>
         <span aria-hidden="true">{pt ? "Perfil no X" : "X profile"}</span>

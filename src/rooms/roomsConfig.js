@@ -9,7 +9,7 @@ const rob = {
   onClickOverlay: "rob",
   colorId: "black",
   dir: "S",
-  items: ["reindeer"],
+  items: ["6044", "4958", "1066", "752"],
 };
 
 const { body, head } = CREATORS.find(c => c.id === "anaxts9").outfit;
@@ -93,7 +93,7 @@ export const ROOMS = {
     interactables: [],
     npcs: [
       // The mixer draws at depth 340. Keep the DJ and his feet behind it.
-      { ...rob, id: "rob-dj", x: 657, y: 310, state: "dance", items: ["4145"], hideName: true, hitBottom: 310 },
+      { ...rob, id: "rob-dj", x: 657, y: 310, state: "dance", hideName: true, hitBottom: 310 },
       { ...anaxts9, id: "anaxts9-dance", x: 842, y: 668, state: "dance" },
     ],
   },
@@ -124,7 +124,7 @@ export const ROOMS = {
       },
     ],
     npcs: [
-      { ...rob, id: "rob-cafe", x: 206, y: 511, state: "sit", dir: "SE", items: ["4145"] },
+      { ...rob, id: "rob-cafe", x: 206, y: 511, state: "sit", dir: "SE" },
       {
         ...anaxts9,
         id: "anaxts9-cafe",
@@ -166,7 +166,7 @@ export const ROOMS = {
       },
     ],
     npcs: [
-      { ...rob, id: "rob-loja", x: 764, y: 399, state: "sit", dir: "SE", items: ["4145"] },
+      { ...rob, id: "rob-loja", x: 764, y: 399, state: "sit", dir: "SE" },
       { ...anaxts9, id: "anaxts9-loja", x: 933, y: 399, state: "sit", dir: "SW" },
     ],
   },

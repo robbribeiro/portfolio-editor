@@ -36,7 +36,7 @@ const additions = {
   feet:[359,372,378,384,6002,6008,6015,6022,6031,6037,6044,6094,6101,6107,6141,6153,6167,6173,6200,6234,6259,6296],
 };
 const puffleColors = ["azul","rosa","preto","verde","roxo","vermelho","amarelo","branco","laranja","marrom"];
-const excludedCards = new Set([1736,1947,1974]);
+const excludedCards = new Set([1736,1947,1974,1235,9238,9285,9295]);
 const puffleIds = Object.keys(items).map(Number).filter(id=>!excludedCards.has(id) && items[id].type!==8 && /puffle/i.test(items[id].name));
 const ids = new Set([...existing.keys(),10,11,14,16,...Object.values(additions).flat(),
   ...Object.keys(womensOutfits).map(Number),...puffleIds]);
@@ -84,7 +84,6 @@ for (const id of [...ids].sort((a,b)=>a-b)) {
   }
   if (puffleColors[id-750]) data.pt = "Puffle "+puffleColors[id-750];
   if (id===5230) data.pt = "Puffle arco-íris";
-  if (id===1235) data.pt = "Puffle da Cadence";
   if (id===5060) data.pt = "Puffle da EPF";
   const hasSprite = sprites.has(id+".json");
   const wearable = !["color","background"].includes(slot);

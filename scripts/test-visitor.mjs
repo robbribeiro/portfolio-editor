@@ -18,16 +18,16 @@ for (const item of inventory) {
 }
 assert.equal(colors.length,16);
 assert.equal(new Set(clothing.map(item=>item.key)).size,clothing.length);
-assert.equal(inventory.length,522);
-assert(!inventory.some(i=>[1736,1974,1947].includes(i.id) || i.category==="portrait"));
+assert.equal(inventory.length,518);
+assert(!inventory.some(i=>[1736,1974,1947,1235,9285,9295,9238].includes(i.id) || i.category==="portrait"));
 assert(!inventory.some(i=>i.id>=5408 && i.id<=5413));
-assert.equal(inventory.filter(i=>i.slot==="background").length,24);
+assert.equal(inventory.filter(i=>i.slot==="background").length,21);
 assert(!inventory.some(i=>i.slot==="pin" || i.category==="flag"));
-assert.equal(clothing.length,482);
+assert.equal(clothing.length,481);
 const womenswear = inventory.filter(i=>inCategory(i,"womenswear"));
 assert.equal(womenswear.length,36);
 assert(womenswear.every(i=>inCategory(i,"body") && !i.cardOnly && !i.sceneOnly));
-assert.deepEqual(puffles.map(i=>i.id),[750,751,752,753,754,755,756,757,758,759,5230,5060,1235]);
+assert.deepEqual(puffles.map(i=>i.id),[750,751,752,753,754,755,756,757,758,759,5230,5060]);
 const categories = inventory.map(i=>i.category);
 assert.deepEqual(categories.filter((c,i)=>c!==categories[i-1]),
   ["body","head","face","neck","hand","feet","hair","puffles","color","background"]);

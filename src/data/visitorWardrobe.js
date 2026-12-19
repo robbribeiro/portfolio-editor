@@ -2,7 +2,7 @@ import { curated } from "./visitorBase.js";
 import catalog from "./visitorCatalog.json" with {type:"json"};
 const order = ["feet","body","neck","hand","face","head"];
 const backs = new Set(catalog.backs);
-const companions = [750,751,752,753,754,755,756,757,758,759,5230,5060,1235];
+const companions = [750,751,752,753,754,755,756,757,758,759,5230,5060];
 const sections = ["body","head","face","neck","hand","feet","hair","puffles","color","background"];
 const accessories = ["head","face","neck","hand"];
 // Display categories are independent of the slots used by the room animations.

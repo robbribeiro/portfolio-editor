@@ -228,7 +228,7 @@ export function ClientsOverlay({ lang, t, onClose, onProjects }) {
           <div>
             <strong>{pt?"Depoimento":"Testimonial"}</strong>
             <blockquote>“{quote}”</blockquote>
-            <small>{c.name} · {t.viaDiscord}</small>
+            <small>{c.name}</small>
             <button onClick={onProjects}>{pt?"Ver":"View"} {count} {count===1?t.projectSingular:t.projectPlural} <ArrowUpRight size={17}/></button>
           </div>
         </article>;
