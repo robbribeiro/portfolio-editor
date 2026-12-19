@@ -12,11 +12,11 @@ O fundo de Destaques é o item original Rookie's Giveaway (9250), copiado de `as
 
 ## Ponto de retomada - 19/12/2026
 
-**Última entrega concluída e site publicado.** O portfólio foi otimizado, finalizado e **publicado na Vercel**. A entrada agora abre direto no modo Simples (`GuidedPortfolio`, sem a tela `ModePicker`), mantendo o acesso ao modo Interativo pelo mapa no topo e pelo rodapé. A seção 77 registra todas as entregas desta etapa (otimização de mídia/vídeos, novo visual e nome `Rob`, carregamento clássico da ilha, ajustes no jornal, avaliações, inventário com 518 itens e publicação).
+**Última entrega.** O [criador de pinguins para clientes](https://criador-de-pinguins-rob.vercel.app/) está publicado em um projeto separado. O próximo passo, quando chegarem os links dos clientes, é recuperar os visuais e preparar a integração no portfólio. O envio de um link não altera o site automaticamente.
 
-**Para retomar**, leia a seção 77 sobre as otimizações, ajustes visuais e estado de publicação, e a seção 76 sobre a estrutura do inventário.
+**Para retomar**, consulte a seção 79 para o criador, a publicação e a recuperação dos visuais. A seção 78 registra os ajustes dos catálogos, favicon e jornal. As seções 76 e 77 descrevem o inventário do visitante e as otimizações do portfólio.
 
-**Estado local.** Pasta `D:\edição\portfolio`, branch `club-penguin`, sincronizada com `origin/club-penguin` no commit `4df4eec` (árvore de trabalho limpa antes desta atualização de documentação). As cópias otimizadas dos 4 MP4 foram geradas em `assets/videos/anaxts9-otimizados/` (fora do Git) preservando os originais em `assets/videos/anaxts9/`.
+**Estado local antes desta atualização.** O portfólio em `D:\edição\portfolio` estava em `club-penguin` no commit `dad1b63`. O criador publicado em `D:\workspace\pinguim-do-rob` estava em `main` no commit `ae2fb43`. Ambos estavam limpos e sincronizados com as respectivas referências locais de `origin`. As cópias otimizadas dos 4 MP4 ficam em `assets/videos/anaxts9-otimizados/` (fora do Git), preservando os originais em `assets/videos/anaxts9/`.
 
 ### Como está o site
 
@@ -634,3 +634,34 @@ As posições e ações atuais estão em `src/rooms/roomsConfig.js`. O visitante
 ### Validação
 
 - `npm run build`, `node scripts/test-routes.mjs`, `node scripts/test-room-motion.mjs`, `node scripts/test-room-audio.mjs` e `node scripts/test-visitor.mjs` passaram todos sem erros. Site publicado e online na Vercel.
+
+## 78. Catálogos, favicon e jornal do portfólio — 19/12/2026
+
+Alterações registradas no commit `b394850` da branch `club-penguin`.
+
+- **Livros abertos.** Em `src/components/IslandReader.css`, o modo Interativo usa 85,5% da largura interna da sala e proporção 1,58 quando o quadro tem pelo menos 790 px. As miniaturas e os espaçamentos foram ajustados para deixar a barra inferior visível. As capas e o layout compacto mantêm suas dimensões.
+- **Vídeos e Shorts.** Em `ProjectCatalog.jsx` e `ProjectCatalog.css`, foram removidas as câmeras do cabeçalho e da página “Em breve” nos dois modos. Vídeos usa a faixa verde e o botão “Voltar aos catálogos” com o mesmo filtro de cor, inclusive no hover. Shorts mantém o azul original.
+- **Favicon.** `index.html` usa `assets/favicon-puffle.png`, imagem original de 240 × 240 do puffle preto recuperada do commit `d880267`.
+- **Jornal.** A matéria existente em `src/components/Newspaper.jsx` foi reescrita em PT e EN. “Luz, câmera... pinguinando!” brinca com o duplo sentido de shorts e apresenta a estreia do portfólio com nove cortes de anaxts9. A foto abre os catálogos. Foram conferidos o build e o espaço acima do rodapé nos dois idiomas.
+
+## 79. Criador temporário de pinguins para clientes — 19/12/2026
+
+### Onde editar e publicar
+
+- **Link público para enviar aos clientes** — https://criador-de-pinguins-rob.vercel.app/ (sem o trecho `#p=`, que identifica um visual).
+- **Repositório privado independente** — https://github.com/robbribeiro/pinguim-do-rob em `D:\workspace\pinguim-do-rob`. A branch `main` está ligada ao [projeto criador-de-pinguins-rob na Vercel](https://vercel.com/robbribeiros-projects/criador-de-pinguins-rob). A publicação de produção do commit `ae2fb43` ficou em estado READY e o catálogo abriu sem login.
+- **Atualizações.** Trabalhar nessa pasta, executar `npm ci`, `npm run build` e, para conferir localmente, `npm run preview`. O build executa `build.mjs` e `test.mjs`. Publicar pelo GitHub na `main` para acionar a Vercel. O projeto anterior da Vercel chamado `pinguim-do-rob` ficou sem vínculo após a tentativa interrompida de envio direto.
+- **Origem dos recursos.** A pasta `provador/` do portfólio foi registrada no commit `dad1b63`. Ela contém a versão de preparação com acesso ao acervo bruto. Alterações ali não são sincronizadas automaticamente com o repositório independente. Para regenerar o catálogo, executar `node provador/prepare.mjs` na raiz do portfólio e revisar `provador/audit.json`. Para atualizar o acervo publicado, manter `catalog.json`, `acervo.json` e os quatro pacotes `acervo-1.bin` a `acervo-4.bin` consistentes. O build independente extrai os recursos para `dist/`. O WhatsApp do criador está definido em seu próprio `build.mjs`.
+
+### Como receber e integrar um visual
+
+1. O cliente escolhe as peças, informa um apelido opcional e toca em **Concluir**. Pode copiar o link, abrir o WhatsApp com a mensagem preenchida ou baixar o cartão em PNG. O cliente confirma o envio. Não há cadastro nem banco de dados.
+2. Guardar o link completo recebido. O fragmento `#p=` contém os IDs e `&n=` contém o apelido, quando informado. Quem recebe o link pode abrir a montagem. O navegador guarda o último visual localmente. O nome do PNG também inclui o código das peças.
+3. Na pasta do repositório independente, executar `node recuperar.mjs "LINK_COMPLETO"` com o link entre aspas ou um código como `5-9236-6044-224-3158-101-1066-752-500`. O comando funciona mesmo após retirar o site do ar e apenas exibe os dados. Na raiz do portfólio, `node provador/recuperar.mjs "LINK_COMPLETO"` também verifica a existência dos sprites locais após preparar o catálogo.
+4. Para adicionar um cliente, conferir os IDs, as camadas do cartão e as animações antes de editar `src/data/portfolio.js` e as salas. Algumas peças só têm imagem de cartão. Verificar as poses na ilha e importar os arquivos necessários. Fundos e pins aparecem no cartão. Até esta atualização, nenhum cliente novo foi integrado pelo criador.
+
+### Inventário e testes
+
+O criador usa 5.245 opções originais, incluindo 16 cores, 18 puffles, 407 fundos e 458 pins e bandeiras. O inventário do visitante do portfólio continua com 518 opções. O preparo exclui imagens ausentes, vazias e retratos fixos que cobrem o personagem. Peças com apenas a camada traseira visível foram preservadas. Cabelo e chapéu usam a mesma posição, assim como puffles e itens de mão.
+
+Foram testados o carregamento de 10.510 referências de imagem, a troca de peças, o desfazer, a recuperação de um visual com nove escolhas após limpar o armazenamento local e a geração da mensagem de WhatsApp sem envio. Os testes cobriram computador e celular. A sobreposição visual de todas as combinações possíveis não foi verificada.
