@@ -57,6 +57,7 @@ async function loadSheet(key) {
       clothesCache.delete(oldest);
       delete images[oldest];
       delete frames[oldest];
+      for (const k of itemLoops.keys()) if (k.startsWith(oldest + ":")) itemLoops.delete(k);
     }
   }
   images[key] = image;
@@ -68,6 +69,24 @@ const spritesReady = Promise.all([
 ]);
 spritesReady.catch(error => console.error("Erro nos sprites do pinguim", error));
 
+const itemLoops = new Map();
+function itemFrame(item, frame, tick) {
+  const poses = frames[item];
+  if (!poses) return frame;
+  const action = frame.split("_")[0];
+  const key = item + ":" + action;
+  let list = itemLoops.get(key);
+  if (!list) {
+    const prefix = action + "_";
+    list = Object.keys(poses)
+      .filter(k => k.startsWith(prefix))
+      .sort((a, b) => Number(a.slice(prefix.length)) - Number(b.slice(prefix.length)));
+    itemLoops.set(key, list);
+  }
+  if (!list.length) return frame;
+  if (list.length < (sequences[action]?.length ?? 0)) return list[tick % list.length];
+  return poses[frame] ? frame : list[0];
+}
 // Only cache the small tinted body crops, not a full texture per color.
 const tinted = new Map();
 function bodyFor(sheet, key, color) {
@@ -127,10 +146,7 @@ export function drawPenguin(ctx, p, tick = 0) {
   }
   for (const item of p.items ?? []) {
     if (item === "reindeer") continue;
-    // Props placed on the floor during a dance or throw have one static pose.
-    const poses = frames[item];
-    const staticPose = poses && !poses[frame] && !poses[frame.replace(/_\d+$/, "_2")];
-    layer(item,staticPose ? frame.replace(/_\d+$/, "_1") : frame);
+    layer(item, itemFrame(item, frame, tick));
   }
   ctx.restore();
   return ready;
