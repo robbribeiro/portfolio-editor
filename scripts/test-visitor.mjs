@@ -46,9 +46,9 @@ for (const {id,key,sceneOnly,cardOnly} of clothing) {
   assert.equal(sceneItems([key]).includes(key),!cardOnly);
   if (cardOnly) continue;
   const path = "penguin/"+(frames[key] ? key : "clothes/"+id);
-  exists(path+".png");
+  exists(path+".webp");
   const poses = frames[key] ?? JSON.parse(fs.readFileSync(media+path+".json","utf8"));
-  for (const page of new Set(Object.values(poses).map(p=>p[6]).filter(Boolean))) exists(path+"-"+page+".png");
+  for (const page of new Set(Object.values(poses).map(p=>p[6]).filter(Boolean))) exists(path+"-"+page+".webp");
   for (let i=1;i<=30;i++) assert(poses[i+"_1"],id+" pose "+i);
 }
 const outfit = [481,650,357,4145,101,5209,3158,9274,4].reduce((look,id)=>toggleItem(look,byId(id)),empty);

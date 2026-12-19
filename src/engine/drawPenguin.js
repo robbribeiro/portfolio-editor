@@ -36,7 +36,7 @@ async function loadSheet(key) {
   const image = new Image();
   const clothing = /^\d+$/.test(key);
   const path = base + (clothing ? "clothes/" : "") + key;
-  image.src = path + ".png";
+  image.src = path + ".webp";
   const [, poses] = await Promise.all([image.decode(), clothing ? fetch(path+".json").then(r=>r.json()) : null]);
   if (clothing) {
     const pages = new Set(Object.values(poses).map(p=>p[6]).filter(Boolean));
@@ -44,7 +44,7 @@ async function loadSheet(key) {
       image.pages = {};
       await Promise.all([...pages].map(async index=>{
         const page = new Image();
-        page.src = path+"-"+index+".png";
+        page.src = path+"-"+index+".webp";
         await page.decode();
         image.pages[index] = page;
       }));
