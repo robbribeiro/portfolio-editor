@@ -72,7 +72,8 @@ export default function Newspaper({ lang, open, visible }) {
             <span>{pt ? "Da live para os Shorts" : "From live to Shorts"}</span>
           </button>
           <button onClick={()=>open({creatorId:creator.id})}>
-            <Portrait className="press-guest" color={creator.outfit.color} layers={[creator.outfit.body,creator.outfit.head]}/>
+            <Portrait className="press-guest" color={creator.outfit.color}
+              layers={["feet","body","neck","face","head","hand"].map(slot=>creator.outfit[slot]).filter(Boolean)}/>
             <span>{pt ? "Em foco" : "In focus"}<br/>anaxts9</span>
             <small>{creator.videos.length} Shorts</small>
           </button>

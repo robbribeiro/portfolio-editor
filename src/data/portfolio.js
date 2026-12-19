@@ -40,7 +40,7 @@ export const CREATORS = [
   {
     id: "anaxts9",
     name: "anaxts9",
-    outfit: { color: "#ff3399", body: 224, head: 657, background: 986 },
+    outfit: { color: "#003366", feet: 6005, body: 4616, head: 1859, hand: 5544, background: 980 },
     handle: "@anaxts9",
     avatar: "assets/images/anaxts9/fotoperfilana.png",
     postcard: "/media/ui/postcard-14.png",

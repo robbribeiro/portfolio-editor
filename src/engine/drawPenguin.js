@@ -51,8 +51,8 @@ async function loadSheet(key) {
     }
     frames[key] = poses;
     clothesCache.add(key);
-    // Keep at most two full outfits decoded. Worn items are refreshed in layer().
-    if (clothesCache.size > 12) {
+    // Allow a full outfit for each visible penguin (visitor, Rob and anaxts9).
+    if (clothesCache.size > 18) {
       const oldest = clothesCache.values().next().value;
       clothesCache.delete(oldest);
       delete images[oldest];
