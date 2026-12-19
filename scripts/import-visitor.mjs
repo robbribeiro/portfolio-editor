@@ -13,6 +13,18 @@ const slots = [null,"color","head","face","neck","body","hand","feet",null,"back
 const existing = new Map(curated.map(item=>[item.id,item]));
 const files = dir => new Set(fs.readdirSync(source+dir));
 const paper = files("paper"), sprites = files("sprites"), icons = files("icon/120"), photos = files("photos");
+const womensOutfits = {
+  252:"Vestido rosa", 257:"Vestido de primavera", 279:"Jaqueta universitária rosa",
+  784:"Vestido de verão amarelo", 844:"Camisa de caubói rosa", 4007:"Conjunto lavanda em camadas",
+  4040:"Vestido roxo de patinação", 4066:"Vestido longo lavanda", 4070:"Conjunto de tênis rosa",
+  4098:"Conjunto de estrela pop", 4099:"Vestido rosa de bolinhas", 4117:"Colete de tricô feminino",
+  4134:"Casaco de inverno rosa", 4197:"Vestido com estampa de pétalas", 4210:"Túnica rústica com saia",
+  4211:"Blusa e jaqueta urbana", 4312:"Vestido verde de bolinhas", 4353:"Vestido de princesa safira",
+  4488:"Blusa de seda rosa", 4553:"Vestido roxo de bolinhas", 4556:"Blusa roxa com saia",
+  4613:"Vestido executivo", 4660:"Vestido de praia", 4720:"Conjunto fúcsia",
+  4725:"Vestido de baile de máscaras", 4801:"Vestido de festa céu noturno", 4857:"Vestido urbano",
+  4877:"Conjunto de margaridas", 4881:"Conjunto punk", 4910:"Conjunto boho", 4916:"Conjunto de motociclista",
+};
 // Keep a mix of outfits and accessories in every slot, plus the entire puffle collection.
 const additions = {
   body:[244,258,261,267,277,278,281,286,291,763,773,775,778,780,836,845,4001,4009,4016,4034,4035,4068,4076,4108,4126,4128,4259,4260,4285,4317,4369,4370,4456,4558,4559,4561,4615,4719,4755,4779,4785,4879,4981],
@@ -24,9 +36,10 @@ const additions = {
   feet:[359,372,378,384,6002,6008,6015,6022,6031,6037,6044,6094,6101,6107,6141,6153,6167,6173,6200,6234,6259,6296],
 };
 const puffleColors = ["azul","rosa","preto","verde","roxo","vermelho","amarelo","branco","laranja","marrom"];
-const puffleIds = Object.keys(items).map(Number).filter(id=>items[id].type!==8 && /puffle/i.test(items[id].name));
+const excludedCards = new Set([1736,1947,1974]);
+const puffleIds = Object.keys(items).map(Number).filter(id=>!excludedCards.has(id) && items[id].type!==8 && /puffle/i.test(items[id].name));
 const ids = new Set([...existing.keys(),10,11,14,16,...Object.values(additions).flat(),
-  ...puffleIds]);
+  ...Object.keys(womensOutfits).map(Number),...puffleIds]);
 const extra = [], backs = [];
 const copy = (file,dest) => fs.copyFileSync(source+file,dest);
 fs.mkdirSync(out,{recursive:true});
@@ -61,15 +74,20 @@ for (const id of [...ids].sort((a,b)=>a-b)) {
   const old = existing.get(id);
   const file = id+".png";
   const info = items[id];
-  const slot = id===1974 ? "portrait" : old?.slot ?? slots[info?.type];
+  const slot = old?.slot ?? slots[info?.type];
   assert(slot,String(id));
   const data = {id,slot,en:info.name};
+  if (womensOutfits[id]) {
+    assert.equal(slot,"body");
+    data.pt = womensOutfits[id];
+    data.womenswear = true;
+  }
   if (puffleColors[id-750]) data.pt = "Puffle "+puffleColors[id-750];
   if (id===5230) data.pt = "Puffle arco-íris";
   if (id===1235) data.pt = "Puffle da Cadence";
   if (id===5060) data.pt = "Puffle da EPF";
   const hasSprite = sprites.has(id+".json");
-  const wearable = !["color","background","portrait"].includes(slot);
+  const wearable = !["color","background"].includes(slot);
   if (wearable && !paper.has(file) && !hasSprite) continue;
   if (slot==="color") {
     if (!colors[id-1]) continue;
@@ -77,7 +95,7 @@ for (const id of [...ids].sort((a,b)=>a-b)) {
     data.pt = colorPt[id];
   }
   if (slot==="background") copy("photos/"+file,ui+"photo-"+file);
-  if (wearable || slot==="portrait") {
+  if (wearable) {
     if (paper.has(file)) {
       if (id!==4145 || !fs.existsSync(ui+"paper-"+file)) copy("paper/"+file,ui+"paper-"+file);
       if (paper.has(id+"_back.png")) {
@@ -85,7 +103,7 @@ for (const id of [...ids].sort((a,b)=>a-b)) {
         backs.push(id);
       }
     } else data.sceneOnly = true;
-    if (wearable && !hasSprite) data.cardOnly = true;
+    if (!hasSprite) data.cardOnly = true;
     if (slot==="head" && (/^(The |.*\b(hair|wig|braids?|ponytail|pigtails?|mohawk|up-do)\b)/i.test(data.en) || [11381,11382].includes(id))) data.category = "hair";
     if (hasSprite && (!old || old.key===String(id))) {
       const preview = exportSheet(id);
@@ -105,7 +123,7 @@ for (const id of [...ids].sort((a,b)=>a-b)) {
   if (!old) extra.push(data);
 }
 assert.equal(existing.size,curated.length);
-assert.equal(curated.length+extra.length,494);
+assert.equal(curated.length+extra.length,522);
 fs.writeFileSync("src/data/visitorCatalog.json",JSON.stringify({backs,extra}));
 console.log("Total",curated.length+extra.length,"extra",extra.length,"back layers",backs.length);
 console.log("On island only",extra.filter(i=>i.sceneOnly).length,"on card only",extra.filter(i=>i.cardOnly).length);

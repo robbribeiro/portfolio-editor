@@ -603,6 +603,7 @@ As posições e ações atuais estão em `src/rooms/roomsConfig.js`. O visitante
 
 ## 76. Inventário reduzido do visitante (18/12/2026)
 
-- 494 opções no Interativo. São 453 peças animadas, 16 cores, 24 fundos e o retrato da PH. Pins e bandeiras foram removidos. O modo Guiado mantém sua própria seleção.
-- O filtro Puffles exibe primeiro os 13 companheiros e depois os itens temáticos, incluindo fundos. São 162 entradas já contabilizadas nas 494 opções.
+- 522 opções no Interativo. São 482 peças animadas, 16 cores e 24 fundos. Pins e bandeiras foram removidos. O modo Guiado mantém sua própria seleção.
+- O filtro Roupas femininas reúne as 31 peças adicionadas em 18/12 e os cinco vestidos anteriores. As 36 peças também aparecem em Roupas, sem duplicação no inventário.
+- O filtro Puffles exibe apenas os 13 companheiros. Roupas e acessórios temáticos aparecem na categoria da peça. Acessórios reúne cabeça, rosto, pescoço e mãos. Calçados e cabelos têm filtros próprios. Os cards da PH #1736, #1974 e #1947 foram removidos junto com o filtro Retratos. A ordem de exibição é independente das camadas de animação.
 - A seleção fica em src/data/visitorBase.js e scripts/import-visitor.mjs. O importador usa o acervo local e valida o total antes de gravar o catálogo. Conferir com node scripts/test-visitor.mjs.

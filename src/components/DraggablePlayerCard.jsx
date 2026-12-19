@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
-import { byId, colors, inventory, puffles, iconUrl, isEquipped, portraitItems, portraitLayers, sceneItems, toggleItem } from "../data/visitorWardrobe";
+import { byId, colors, inventory, inCategory, iconUrl, isEquipped, portraitItems, portraitLayers, sceneItems, toggleItem } from "../data/visitorWardrobe";
 import { drawPenguin } from "../engine/drawPenguin";
 import { PaperDoll } from "./PaperDoll";
 import "./HighlightInventory.css";
@@ -9,11 +9,13 @@ import "./DraggablePlayerCard.css";
 
 const groups = [
   ["all","Todos os itens","All items"], ["equipped","Em uso","Equipped"],
-  ["favorites","Favoritos","Favorites"], ["color","Cores","Colors"],
-  ["head","Cabeça","Head"], ["hair","Cabelos","Hair"], ["face","Rosto","Face"],
-  ["neck","Pescoço","Neck"], ["body","Corpo","Body"], ["hand","Mãos","Hands"],
-  ["feet","Pés","Feet"], ["background","Fundos","Backgrounds"],
-  ["portrait","Retratos","Portraits"], ["puffles","Puffles","Puffles"],
+  ["favorites","Favoritos","Favorites"], ["body","Roupas","Clothes"],
+  ["womenswear","Roupas femininas","Women's clothing"],
+  ["accessories","Acessórios","Accessories"], ["puffles","Puffles","Puffles"],
+  ["head","Cabeça","Head"], ["face","Rosto","Face"],
+  ["neck","Pescoço","Neck"], ["hand","Mãos","Hands"],
+  ["feet","Calçados","Footwear"], ["hair","Cabelos","Hair"],
+  ["color","Cores","Colors"], ["background","Fundos","Backgrounds"],
   ["animated","Na ilha","On the island"], ["card","Só no cartão","Card only"],
 ];
 const normalize = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -33,8 +35,8 @@ const searchIndex = new Map();
 function matches(item,terms) {
   if (!terms.length) return true;
   if (!searchIndex.has(item.id)) {
-    const group = groups.find(g=>g[0]===(item.category ?? item.slot));
-    const words = normalize([item.pt,item.en,...(group ?? [])].join(" "));
+    const labels = groups.filter(([key])=>inCategory(item,key)).flat();
+    const words = normalize([item.pt,item.en,...labels].join(" "));
     searchIndex.set(item.id,words+" "+words.split(/\W+/).map(w=>aliases[w] ?? "").join(" "));
   }
   return terms.every(term=>/^#?\d+$/.test(term)
@@ -42,11 +44,10 @@ function matches(item,terms) {
 }
 
 function Thumbnail({item}) {
-  if (item.icon==="paper" && item.slot==="hand" && puffles.includes(item)) {
+  if (item.category==="puffles" && (item.icon==="paper" || item.id===5060)) {
     return <span className="visitor-sprite" style={{
-      width:"80%", aspectRatio:1, backgroundImage:"url("+iconUrl(item)+")",
-      backgroundSize:"350%",
-      backgroundPosition:"73% 78%",
+      width:"80%", aspectRatio:1, backgroundImage:"url(/media/ui/paper-"+item.id+".png)",
+      backgroundSize:"350%", backgroundPosition:item.id===5060 ? "72% 80%" : "73% 78%",
     }}/>;
   }
   if (!item.preview) return <img src={iconUrl(item)} alt="" draggable="false"/>;
@@ -79,7 +80,6 @@ function RoomPortrait({look}) {
 
 export function Portrait({ playerLook }) {
   const color = colors.find(c=>c.key===playerLook.colorId) ?? colors[0];
-  if (playerLook.portrait) return <img src={"/media/ui/paper-"+playerLook.portrait+".png"} alt=""/>;
   if (portraitItems(playerLook.items).some(i=>i.sceneOnly)) return <RoomPortrait look={playerLook}/>;
   return <PaperDoll color={color.fill} layers={portraitLayers(playerLook.items)}/>;
 }
@@ -110,16 +110,15 @@ function Drawer({ look, change, lang, group, setGroup, compact }) {
   const [page,setPage] = useState(0);
   const list = useMemo(()=>{
     const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
-    return (group==="puffles" ? puffles : inventory).filter(item=>{
-      const cardOnly = item.cardOnly || ["portrait","background"].includes(item.slot);
+    return inventory.filter(item=>{
+      const cardOnly = item.cardOnly || item.slot==="background";
       switch(group) {
-        case "puffles":
         case "all": break;
         case "favorites": if (!look.favorites.includes(item.id)) return false; break;
         case "equipped": if (!isEquipped(look,item)) return false; break;
         case "animated": if (cardOnly) return false; break;
         case "card": if (!cardOnly) return false; break;
-        default: if (group!==(item.category ?? item.slot)) return false;
+        default: if (!inCategory(item,group)) return false;
       }
       return matches(item,terms);
     });
@@ -156,7 +155,7 @@ function Drawer({ look, change, lang, group, setGroup, compact }) {
           <Thumbnail item={item}/>
           <span className="inventory-name" aria-hidden="true">{item[lang]} · #{item.id}
             {item.sceneOnly && (pt ? " · Só na ilha" : " · Island only")}
-            {(item.cardOnly || item.slot==="portrait") && (pt ? " · Só no cartão" : " · Card only")}
+            {item.cardOnly && (pt ? " · Só no cartão" : " · Card only")}
           </span>
         </button>
         <button className="visitor-star" aria-label={(pt ? "Favorito, " : "Favorite, ")+item[lang]}
@@ -233,7 +232,6 @@ export default function DraggablePlayerCard({
     onClick={e=>e.stopPropagation()} onKeyDown={e=>{if(e.key!=="Escape") e.stopPropagation();}}>
     <div className="highlight-profile">
       <div className="rob-photo" aria-hidden="true" onClick={event=>{
-        if (playerLook.portrait) return onChangeLook({...playerLook,portrait:null});
         const index = hitClothing(event);
         if (index>=0) onChangeLook(toggleItem(playerLook,byId.get(parseInt(portraitLayers(playerLook.items)[index]))));
       }} style={playerLook.background ?

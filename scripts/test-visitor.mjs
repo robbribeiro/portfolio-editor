@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { inventory, puffles, clothing, toggleItem, isEquipped, portraitItems, portraitLayers, sceneItems, colors, iconUrl } from "../src/data/visitorWardrobe.js";
+import { inventory, puffles, inCategory, clothing, toggleItem, isEquipped, portraitItems, portraitLayers, sceneItems, colors, iconUrl } from "../src/data/visitorWardrobe.js";
 
 const media = "public/media/";
 const frames = JSON.parse(fs.readFileSync(media+"penguin/frames.json","utf8"));
@@ -11,7 +11,6 @@ assert.equal(new Set(inventory.map(item=>item.id)).size,inventory.length);
 for (const item of inventory) {
   if (item.preview) exists("penguin/clothes/"+item.preview[0]);
   else exists(iconUrl(item).slice("/media/".length));
-  if (item.slot==="portrait") exists("ui/paper-"+item.id+".png");
   if (item.slot==="background") exists("ui/photo-"+item.id+".png");
   const worn = toggleItem(empty,item);
   assert(isEquipped(worn,item),item.en);
@@ -19,13 +18,27 @@ for (const item of inventory) {
 }
 assert.equal(colors.length,16);
 assert.equal(new Set(clothing.map(item=>item.key)).size,clothing.length);
-assert.equal(inventory.length,494);
+assert.equal(inventory.length,522);
+assert(!inventory.some(i=>[1736,1974,1947].includes(i.id) || i.category==="portrait"));
 assert(!inventory.some(i=>i.id>=5408 && i.id<=5413));
 assert.equal(inventory.filter(i=>i.slot==="background").length,24);
 assert(!inventory.some(i=>i.slot==="pin" || i.category==="flag"));
-assert.equal(clothing.length,453);
-assert.equal(new Set(puffles.map(i=>i.id)).size,162);
-assert.deepEqual(puffles.slice(0,13).map(i=>i.id),[750,751,752,753,754,755,756,757,758,759,5230,1235,5060]);
+assert.equal(clothing.length,482);
+const womenswear = inventory.filter(i=>inCategory(i,"womenswear"));
+assert.equal(womenswear.length,36);
+assert(womenswear.every(i=>inCategory(i,"body") && !i.cardOnly && !i.sceneOnly));
+assert.deepEqual(puffles.map(i=>i.id),[750,751,752,753,754,755,756,757,758,759,5230,5060,1235]);
+const categories = inventory.map(i=>i.category);
+assert.deepEqual(categories.filter((c,i)=>c!==categories[i-1]),
+  ["body","head","face","neck","hand","feet","hair","puffles","color","background"]);
+assert.equal(inventory.filter(i=>inCategory(i,"accessories")).length,197);
+for (const puffle of puffles) {
+  assert(!inCategory(puffle,"accessories"));
+  assert(!inCategory(puffle,"hand"));
+}
+for (const [id,category] of [[205,"body"],[1120,"head"],[5564,"hand"],[6283,"feet"],[9258,"background"]]) {
+  assert(inCategory(byId(id),category));
+}
 for (const {id,key,sceneOnly,cardOnly} of clothing) {
   const layers = portraitLayers([key]);
   assert.equal(layers.includes(id),!sceneOnly);
