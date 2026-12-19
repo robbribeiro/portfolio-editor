@@ -1,5 +1,23 @@
 import { drawSignature } from "./drawSignature";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+
+let cachedAssets = null;
+let assetsPromise = null;
+
+export function preloadHeroAssets() {
+  if (cachedAssets) return Promise.resolve(cachedAssets);
+  if (!assetsPromise) {
+    const images = ["dock", "snow", "left_sign", "right_sign"].map(name => {
+      const image = new Image();
+      image.src = "/media/hero/" + name + ".webp";
+      return image;
+    });
+    assetsPromise = Promise.all(images.map(image => image.decode()))
+      .then(() => { cachedAssets = images; return images; })
+      .catch(err => { assetsPromise = null; throw err; });
+  }
+  return assetsPromise;
+}
 
 function paint(canvas, brand, line, [dock, forts, left, right]) {
   const W = canvas.clientWidth, H = canvas.clientHeight;
@@ -70,33 +88,35 @@ function gradient(top,bottom,...colors){
 export default function SnowHero({lang}) {
   const landscape = useRef(null);
   const brand = useRef(null);
-  const [ready,setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   const line = lang === "pt" ? "EDITOR DE VÍDEOS" : "VIDEO EDITOR";
-  useEffect(() => {
+  useLayoutEffect(() => {
     let disposed = false;
-    const assets = ["dock","snow","left_sign","right_sign"].map(name => {
-      const image = new Image();
-      image.src = "/media/hero/" + name + ".webp";
-      return image;
-    });
-    const resize = new ResizeObserver(render);
+    let activeAssets = cachedAssets;
     function render() {
-      if (disposed) return;
-      paint(landscape.current,brand.current,line,assets);
-      setReady(true);
+      if (disposed || !landscape.current || !brand.current || !activeAssets) return;
+      paint(landscape.current, brand.current, line, activeAssets);
     }
-    Promise.all(assets.map(image=>image.decode()))
-      .then(() => {
-        if (disposed) return;
-        render();
-        resize.observe(landscape.current);
-      })
-      .catch(() => { if (!disposed) setReady(false); });
+    const resize = new ResizeObserver(render);
+    if (activeAssets) {
+      render();
+      resize.observe(landscape.current);
+    } else {
+      preloadHeroAssets()
+        .then(assets => {
+          if (disposed) return;
+          activeAssets = assets;
+          setFailed(false);
+          render();
+          resize.observe(landscape.current);
+        })
+        .catch(() => { if (!disposed) setFailed(true); });
+    }
     return () => { disposed = true; resize.disconnect(); };
-  },[line]);
+  }, [line]);
   return <section className="snow-hero">
     <canvas ref={landscape} aria-hidden="true" />
-    <h1 className={ready ? "sr-only" : "hero-fallback"}>Rob<br/>{line}</h1>
+    <h1 className={failed ? "hero-fallback" : "sr-only"}>Rob<br/>{line}</h1>
     <canvas ref={brand} aria-hidden="true" />
   </section>;
 }

@@ -91,7 +91,7 @@
   font:normal 4.2cqw/1.25 var(--font-body);
 }
 .rob-card .letter strong { font-size:3.2cqw; color:#04669e; }
-.rob-card .letter h2 { font-size:7cqw; margin:2cqw 0; }
+.rob-card .letter h2 { font-size:7cqw; margin:0 0 2cqw; }
 .rob-card .letter p { margin-bottom:4cqw; }
 .rob-card .letter :is(a,button) {
   gap:2cqw; padding:2.5cqw; margin-bottom:1.9cqw; font-size:4.1cqw;

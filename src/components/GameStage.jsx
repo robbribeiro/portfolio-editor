@@ -3,6 +3,7 @@ import { failedRooms, loadRoomArt, roomArt } from "../engine/roomArt.js";
 import { RoomMotion } from "../engine/roomMotion.js";
 import { ArrowLeft, BookOpen, Copy, Trash2 } from "lucide-react";
 import GameDock from "./GameDock";
+import IslandLoader from "./IslandLoader";
 import { ROOMS, VIRTUAL_H, VIRTUAL_W } from "../rooms/roomsConfig";
 import { angleToDir, walkRoute, pointInPolygon } from "../engine/geometry";
 import { drawPenguin, FPS, actionLength, equippedAction } from "../engine/drawPenguin";
@@ -151,12 +152,18 @@ export default function GameStage({
     };
   }, [room, lang, hasOverlay, editorMode, playerCardOpen]);
 
+  const [roomReady, setRoomReady] = useState(() => roomArt.has(room.atlas));
+
   useEffect(() => {
+    let active = true;
+    setRoomReady(roomArt.has(room.atlas));
     loadRoomArt(room.atlas).then(() => {
+      if (active) setRoomReady(true);
       for (const atlas of ["town", "coffee", "dance", "shop"]) {
         if (atlas !== room.atlas) loadRoomArt(atlas);
       }
     });
+    return () => { active = false; };
   }, [room.atlas]);
 
   useEffect(() => {
@@ -650,6 +657,11 @@ export default function GameStage({
           onPointerMove={handlePointerMove}
           onPointerLeave={() => { roomMotion.hover(null); setOverTarget(false); }}
           className="block h-full w-full" />
+
+        {!roomReady && !failedRooms.has(room.atlas) && (
+          <IslandLoader overlay lang={lang}
+            label={(lang === "pt" ? "Carregando " : "Loading ") + (lang === "pt" ? room.namePt : room.nameEn)} />
+        )}
 
         <div className="absolute left-[2%] top-[2%] z-30 flex gap-1" onClick={e => e.stopPropagation()}>
           <button type="button" className="game-tool game-news" title="Club Penguin Times"

@@ -241,12 +241,12 @@ export function ContactOverlay({ lang, t, onClose }) {
   return (
     <Window type="postcard" title={t.contactTitle} lang={lang} onClose={onClose}>
       <img className="postman" src="/media/ui/folio-penguin.png" alt=""/>
-      <ContactPanel lang={lang} t={t} />
+      <ContactPanel lang={lang} t={t} hideHeader />
     </Window>
   );
 }
 
-export function ContactPanel({ lang, t }) {
+export function ContactPanel({ lang, t, hideHeader = false }) {
   const [status,setStatus] = useState("");
   const pt = lang === "pt";
   async function copyDiscord() {
@@ -263,7 +263,7 @@ export function ContactPanel({ lang, t }) {
   }
   return (
       <div className="letter">
-        <strong>{pt?"Correio do Rob":"Rob’s Mail"}</strong>
+        {!hideHeader && <strong>{pt?"Correio do Rob":"Rob’s Mail"}</strong>}
         <h2>{t.contactTitle}</h2>
         <p>{t.contactSub}</p>
         <button onClick={copyDiscord}>

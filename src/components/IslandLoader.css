@@ -1,0 +1,70 @@
+.cp-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: #0055a5 url("/media/ui/load-bg.webp") center / cover no-repeat;
+  user-select: none;
+}
+
+.cp-loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2cqw;
+  width: 100%;
+  height: 100%;
+  padding: 6% 4%;
+  box-sizing: border-box;
+}
+
+.cp-loader-art {
+  height: 44%;
+  max-height: 270px;
+  max-width: 72%;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.cp-loader-bar {
+  width: clamp(120px, 16cqw, 200px);
+  height: clamp(22px, 3cqw, 36px);
+  border: 3px solid #00588d;
+  padding: clamp(3px, 0.45cqw, 5px);
+  background: rgba(0, 72, 130, 0.25);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.cp-loader-fill {
+  height: 100%;
+  width: 0%;
+  background: #ffffff;
+  animation: cp-load-bar 1.35s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+
+@keyframes cp-load-bar {
+  0% { width: 8%; }
+  70% { width: 88%; }
+  100% { width: 100%; }
+}
+
+.cp-loader-text {
+  margin: 0;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(14px, 2cqw, 24px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 2px rgba(0, 40, 90, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-loader-fill {
+    width: 65%;
+    animation: none;
+  }
+}

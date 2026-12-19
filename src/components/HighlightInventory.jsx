@@ -159,7 +159,7 @@ export function RobCard({ lang, t, onClose }) {
     <button className="inventory-tab" aria-label={pt ? "Contatos" : "Contact"}
       aria-controls="rob-contacts" aria-expanded={expanded} onClick={()=>setExpanded(open=>!open)}/>
     <div className="highlight-inventory" id="rob-contacts" hidden={!expanded}>
-      <ContactPanel lang={lang} t={t}/>
+      <ContactPanel lang={lang} t={t} hideHeader/>
       <span className="inventory-sort">{pt ? "Contatos" : "Contact"}</span>
     </div>
   </div>;
