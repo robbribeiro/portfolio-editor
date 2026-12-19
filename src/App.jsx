@@ -1,14 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import GuidedPortfolio from "./components/GuidedPortfolio";
 import ModePicker from "./components/ModePicker";
+import IslandReader from "./components/IslandReader";
+import Newspaper from "./components/Newspaper";
+import {
+  ClientsOverlay,
+  ContactOverlay,
+} from "./components/RoomOverlays";
 import { CREATORS, I18N } from "./data/portfolio";
 import { sfx } from "./utils/sfx";
 
-const GuidedPortfolio = lazy(() => import("./components/GuidedPortfolio"));
 const GameStage = lazy(() => import("./components/GameStage"));
-const IslandReader = lazy(() => import("./components/IslandReader"));
-const Newspaper = lazy(() => import("./components/Newspaper"));
-const ClientsOverlay = lazy(() => import("./components/RoomOverlays").then(m => ({ default: m.ClientsOverlay })));
-const ContactOverlay = lazy(() => import("./components/RoomOverlays").then(m => ({ default: m.ContactOverlay })));
 const sections = ["#projetos", "#mais-projetos", "#clientes", "#contato"];
 
 export default function App() {
@@ -46,6 +48,10 @@ export default function App() {
     setOverlay(null);
     setMode(next);
   }
+  useEffect(() => {
+    if (mode === "choose") import("./components/GameStage");
+  }, [mode]);
+
   useLayoutEffect(() => {
     if (returnY.current === null) return;
     window.scrollTo({ top: explore ? 0 : returnY.current, behavior:"instant" });
@@ -84,11 +90,7 @@ export default function App() {
 
   const creator = overlay?.creatorId && CREATORS.find(c => c.id === overlay.creatorId);
   if (mode === "choose") return <ModePicker lang={lang} setLang={setLang} onChoose={changeMode}/>;
-  if (!explore) return (
-    <Suspense fallback={<div className="island-loading">{lang==="pt" ? "Carregando portfólio…" : "Loading portfolio…"}</div>}>
-      <GuidedPortfolio highlightState={highlightState} reelPosition={reelPosition} lang={lang} t={t} setLang={setLang} onExplore={() => changeMode(true)} />
-    </Suspense>
-  );
+  if (!explore) return <GuidedPortfolio highlightState={highlightState} reelPosition={reelPosition} lang={lang} t={t} setLang={setLang} onExplore={() => changeMode(true)} />;
 
   return (
     <Suspense fallback={<div className="island-loading">{lang==="pt" ? "Carregando a ilha…" : "Loading island…"}</div>}>

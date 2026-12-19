@@ -19,7 +19,7 @@ export default function Newspaper({ lang, open, visible }) {
   const dialog = useRef(null);
   const returnFocus = useRef(null);
   const back = () => story ? setStory(false) : open(null);
-  const headline = pt ? "ROB lança portfólio na ilha!" : "ROB unveils his portfolio!";
+  const headline = pt ? "Rob lança portfólio na ilha!" : "Rob unveils his portfolio!";
   const index = [
     [pt ? "Reportagem" : "Cover story", () => setStory(true)],
     [pt ? "O editor" : "The editor", () => open("rob")],
@@ -53,7 +53,7 @@ export default function Newspaper({ lang, open, visible }) {
       <header>
         <h1 className="sr-only">Club Penguin Times</h1>
         <b>{pt ? "Edição nº 1" : "Issue #1"}</b>
-        <button className="times-close" aria-label={story ? (pt ? "Voltar à capa" : "Front page") : (pt ? "Fechar jornal" : "Close newspaper")} onClick={back}>
+        <button className="times-close" aria-label={pt ? "Fechar jornal" : "Close newspaper"} onClick={() => open(null)}>
           <PageCorner sprite="folio-close_right"/>
         </button>
       </header>
@@ -64,8 +64,8 @@ export default function Newspaper({ lang, open, visible }) {
       {!story ? <>
         <div className="times-teasers">
           <button onClick={()=>open("rob")}>
-            <span>{pt ? "Quem é o pinguim de rena?" : "Who’s in the reindeer suit?"}</span>
-            <Portrait className="press-rob" color="#333333" layers={[4145]}/>
+            <span>{pt ? "Quem é o editor da ilha?" : "Who’s the island’s editor?"}</span>
+            <Portrait className="press-rob" color="#333333" layers={[6044, 4958, 1066, 752]}/>
           </button>
           <button onClick={()=>open("books")}>
             <img src="/media/ui/camera-3158.png" alt=""/>
@@ -91,15 +91,15 @@ export default function Newspaper({ lang, open, visible }) {
         <h2 tabIndex={-1}>{headline}</h2>
         <div className="times-story">
           <div>
-            <p>{pt ? "Quem passou pelo Centro hoje talvez tenha visto uma rena de bico amarelo. Debaixo da fantasia está ROB, o editor de vídeos que acaba de transformar a ilha em seu portfólio." :
-              "Anyone in Town today might have spotted a reindeer with a yellow beak. Under the costume is ROB, the video editor who just turned the island into his portfolio."}</p>
+            <p>{pt ? "Quem passou pelo Centro hoje talvez tenha visto um pinguim preto de moletom roxo acompanhado do seu puffle preto. Ele é Rob, o editor de vídeos que acaba de transformar a ilha em seu portfólio." :
+              "Anyone in Town today might have spotted a black penguin in a purple hoodie with his black puffle. That’s Rob, the video editor who just turned the island into his portfolio."}</p>
             <p>{pt ? "A estreia traz cortes das lives de anaxts9. Em “Sai amiga sai”, o aviso já está no título. Para descobrir se deu tempo de escapar, clique na pinguim de moletom roxo e abra o primeiro vídeo." :
               "The first collection features highlights from anaxts9’s streams. The title of “Sai amiga sai” already gives you a warning: get out of there! Click the penguin in the purple hoodie and play the first video to see if she made it."}</p>
           </div>
           <div>
             <button className="times-lead" onClick={()=>open("books")}><img className="press-scene" src="/media/ui/postcard-50.png" alt={pt ? "Abrir catálogo" : "Open catalog"}/></button>
-            <p>{pt ? "Na Loja, o livro de Shorts reúne os cortes. Prefere uma visita guiada? Use “Voltar ao portfólio” para ver os destaques. E, se quiser falar com o editor, clique na rena!" :
-              "The Shorts book in the Gift Shop has the full collection. For a guided tour, choose “Back to portfolio” to see the highlights. Want to talk to the editor? Click the reindeer!"}</p>
+            <p>{pt ? "Na Loja, o livro de Shorts reúne os cortes. Prefere uma visita guiada? Use “Voltar ao portfólio” para ver os destaques. E, se quiser falar com o editor, é só clicar no Rob!" :
+              "The Shorts book in the Gift Shop has the full collection. For a guided tour, choose “Back to portfolio” to see the highlights. Want to talk to the editor? Just click on Rob!"}</p>
           </div>
         </div>
       </article>}

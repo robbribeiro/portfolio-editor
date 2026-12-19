@@ -16,7 +16,7 @@ function Signature({ line }) {
     ctx.restore();
   }, [line]);
   return <h1>
-    <span className="sr-only">ROB — {line}</span>
+    <span className="sr-only">Rob — {line}</span>
     <canvas aria-hidden="true" ref={logo} width="1024" height="400"/>
   </h1>;
 }

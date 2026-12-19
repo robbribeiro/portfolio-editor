@@ -214,7 +214,7 @@ export function ClientsOverlay({ lang, t, onClose, onProjects }) {
   const pt = lang === "pt";
   return (
     <Window type="gazette" title={t.clientsTitle} lang={lang} onClose={onClose}>
-      <header><div>CAFÉ &nbsp; ✦ &nbsp; ROB</div><h2>{pt?"Jornal do Café":"The Coffee Times"}</h2>
+      <header><div>CAFÉ &nbsp; ✦ &nbsp; Rob</div><h2>{pt?"Jornal do Café":"The Coffee Times"}</h2>
         <p>{t.clientsSub}</p></header>
       {CREATORS.map(c=>{
         const count = c.projects ?? c.videos.length;
@@ -263,7 +263,7 @@ export function ContactPanel({ lang, t }) {
   }
   return (
       <div className="letter">
-        <strong>{pt?"Correio do ROB":"ROB’s Mail"}</strong>
+        <strong>{pt?"Correio do Rob":"Rob’s Mail"}</strong>
         <h2>{t.contactTitle}</h2>
         <p>{t.contactSub}</p>
         <button onClick={copyDiscord}>

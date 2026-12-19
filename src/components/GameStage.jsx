@@ -152,7 +152,11 @@ export default function GameStage({
   }, [room, lang, hasOverlay, editorMode, playerCardOpen]);
 
   useEffect(() => {
-    loadRoomArt(room.atlas);
+    loadRoomArt(room.atlas).then(() => {
+      for (const atlas of ["town", "coffee", "dance", "shop"]) {
+        if (atlas !== room.atlas) loadRoomArt(atlas);
+      }
+    });
   }, [room.atlas]);
 
   useEffect(() => {
@@ -626,7 +630,7 @@ export default function GameStage({
     <main className="portfolio-stage">
       <header className="mobile-brand">
         <div className="brand-avatar" aria-hidden="true"><Portrait playerLook={{ colorId:"black", items:["4046","headphones","clapper"] }} /></div>
-        <div><h1>ROB</h1><p>{t.role}</p></div>
+        <div><h1>Rob</h1><p>{t.role}</p></div>
       </header>
       <nav className="portfolio-links" aria-label={lang === "pt" ? "Portfólio" : "Portfolio"}>
         <button type="button" className="return-guide" onClick={onReturn} autoFocus>

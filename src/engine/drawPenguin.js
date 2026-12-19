@@ -69,11 +69,23 @@ const spritesReady = Promise.all([
 ]);
 spritesReady.catch(error => console.error("Erro nos sprites do pinguim", error));
 
+// Item-specific dance intro + loop ranges from crumbs/en/penguin.json (action 26).
+const danceChains = {
+  "752": { intro: 20, start: 17, end: 19 },
+  "756": { intro: 23, start: 7, end: 23 },
+  "757": { intro: 160, start: 7, end: 160 },
+};
 const itemLoops = new Map();
 function itemFrame(item, frame, tick) {
   const poses = frames[item];
   if (!poses) return frame;
   const action = frame.split("_")[0];
+  if (action === "26" && danceChains[item]) {
+    const { intro, start, end } = danceChains[item];
+    const n = tick < intro ? tick + 1 : start + ((tick - intro) % (end - start + 1));
+    const chained = "26_" + n;
+    if (poses[chained]) return chained;
+  }
   const key = item + ":" + action;
   let list = itemLoops.get(key);
   if (!list) {

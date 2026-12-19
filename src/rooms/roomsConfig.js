@@ -5,7 +5,7 @@ export const VIRTUAL_W = 1520;
 export const VIRTUAL_H = 960;
 
 const rob = {
-  name: "ROB",
+  name: "Rob",
   onClickOverlay: "rob",
   colorId: "black",
   dir: "S",
@@ -67,8 +67,8 @@ export const ROOMS = {
         x: 520,
         y: 635,
         dir: "SE",
-        bubblePt: "recomendo demais os cortes do ROB!",
-        bubbleEn: "highly recommend ROB's edits!",
+        bubblePt: "recomendo demais os cortes do Rob!",
+        bubbleEn: "highly recommend Rob's edits!",
       },
     ],
   },

@@ -96,7 +96,7 @@ export default function SnowHero({lang}) {
   },[line]);
   return <section className="snow-hero">
     <canvas ref={landscape} aria-hidden="true" />
-    <h1 className={ready ? "sr-only" : "hero-fallback"}>ROB<br/>{line}</h1>
+    <h1 className={ready ? "sr-only" : "hero-fallback"}>Rob<br/>{line}</h1>
     <canvas ref={brand} aria-hidden="true" />
   </section>;
 }

@@ -28,7 +28,7 @@ export default function IslandReader({ type, creator, lang, t, onClose, onVideoC
   }, [active, onVideoChange]);
 
   const rob = type === "rob";
-  return <dialog ref={ref} className="island-reader" aria-label={rob ? "ROB" : mail ? t.clientsTitle : creator?.name ?? t.projectsTitle}
+  return <dialog ref={ref} className="island-reader" aria-label={rob ? "Rob" : mail ? t.clientsTitle : creator?.name ?? t.projectsTitle}
     onCancel={e => { if (e.target === e.currentTarget) onClose(); }} onPointerMove={e => e.stopPropagation()}
     onClick={e => {
       e.stopPropagation();

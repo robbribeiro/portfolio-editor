@@ -52,7 +52,7 @@ function HighlightPlayer({ item, lang, t, onClose }) {
   </PortfolioWindow>;
 }
 
-const defaultOutfit = { color:"#333333", body:4046, head:481, hand:5209, background:9250 };
+const defaultOutfit = { color:"#333333", feet:6044, body:4958, head:1066, hand:752, background:9236 };
 const layerOrder = ["feet","body","neck","head","face","hand"];
 const categories = {
   items: {pt:"Roupas", en:"Clothes", options:wardrobe.items.map(([id,slot,pt,en])=>({id,slot,value:id,pt,en}))},
@@ -145,7 +145,7 @@ export function RobCard({ lang, t, onClose }) {
   const [expanded, setExpanded] = useState(true);
   const pt = lang === "pt";
   return <div className="featured-work creator-card rob-card" data-expanded={expanded}>
-    <Profile title="ROB" lang={lang} onClose={onClose} subtitle={pt ? "Editor de vídeos" : "Video editor"}
+    <Profile title="Rob" lang={lang} onClose={onClose} subtitle={pt ? "Editor de vídeos" : "Video editor"}
       outfit={{color:"#333333", feet:6044, body:4958, head:1066, hand:752, background:9236}}>
       <a href={CONTACT.xUrl} target="_blank" rel="noopener noreferrer" aria-label={pt ? "Perfil no X" : "X profile"}>
         <img src="/media/ui/emotes-1.png" alt=""/>

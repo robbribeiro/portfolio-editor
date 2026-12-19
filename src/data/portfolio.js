@@ -66,7 +66,7 @@ export const CREATORS = [
 
 export const I18N = {
   pt: {
-    pageTitle: "ROB — Editor de vídeos",
+    pageTitle: "Rob — Editor de vídeos",
     role: "Editor de vídeos",
     plazaName: "Centro",
     plazaHintDesktop: "Clique em um prédio para entrar ou ande pela praça com clique / WASD",
@@ -102,7 +102,7 @@ export const I18N = {
     playLabel: (t) => `Reproduzir ${t}`,
   },
   en: {
-    pageTitle: "ROB — Video Editor",
+    pageTitle: "Rob — Video Editor",
     role: "Video Editor",
     plazaName: "Town Center",
     plazaHintDesktop: "Click a building to enter, or walk around with click / WASD",

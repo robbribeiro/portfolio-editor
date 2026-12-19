@@ -3,7 +3,7 @@
 export default function PenguinAvatar({
   x,
   y,
-  name = "ROB",
+  name = "Rob",
   color = "#0055d4",
   lightColor = "#2b82ff",
   darkColor = "#003388",
