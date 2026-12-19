@@ -12,11 +12,11 @@ O fundo de Destaques é o item original Rookie's Giveaway (9250), copiado de `as
 
 ## Ponto de retomada - 18/12/2026
 
-**Atualização do inventário.** A seção 76 substitui os números e a seleção das seções 69 e 75 no modo Interativo.
+**Última entrega concluída.** No modo Interativo, foram adicionadas 31 roupas femininas originais do acervo. O filtro Roupas femininas reúne 36 peças entre as 522 opções do visitante. A seção 76 registra a seleção atual e substitui as contagens das seções 69 e 75.
 
-**Leia primeiro as seções 70 a 74.** Este resumo e essas seções prevalecem sobre o histórico anterior. O trabalho atual é terminar o modo **Interativo**. A última entrega removeu a digitação e ajustou as falas dos personagens. A próxima funcionalidade ainda será definida pelo usuário. Manter o modo Guiado funcionando e deixar a otimização dos vídeos para depois.
+**Para retomar**, leia a seção 76 sobre o inventário, a seção 75 sobre a navegação e o jornal e as seções 70 a 74 sobre as decisões anteriores. A próxima alteração no Interativo aguarda definição do usuário. Preservar o modo Guiado e deixar a otimização dos vídeos para a etapa final.
 
-**Estado local.** Pasta `D:\edição\portfolio`, branch `club-penguin`, último commit observado `ce8a25e`. Há mudanças locais sem commit, inclusive um sprite novo. Conferir `git status --short` antes de editar. Preservar essas mudanças. Não houve publicação nesta etapa. A seção 63 é uma verificação anterior da Vercel, com tamanhos e contagens históricos. Há uma pendência no teste de áudio descrita na seção 74.
+**Estado local.** Pasta `D:\edição\portfolio`, branch `club-penguin`, último commit observado `b75c7cb`. A remoção dos cards da PH e a inclusão das roupas femininas ainda estão sem commit. Preservar as alterações e conferir `git status --short` antes de editar. Não houve publicação nesta etapa. A seção 63 registra uma verificação anterior da Vercel. A pendência do teste de áudio consta na seção 74.
 
 ### Como está o site
 
@@ -26,7 +26,7 @@ O fundo de Destaques é o item original Rookie's Giveaway (9250), copiado de `as
 - **Catálogos.** Em `#mais-projetos`, as capas de Vídeos e Shorts ficam lado a lado no Centro, sem botão adicional. Cada capa reage separadamente. Os nove trabalhos verticais ficam em Shorts. Vídeos mostra “Em breve” até entrar um trabalho horizontal. A navegação aceita cliques, setas e gestos. O X e Esc retornam às capas. As dobras usam os quadros originais em `PageCorner`. Ver seções 54, 55 e 59.
 - **Clientes.** Em `#clientes`, o álbum de postais da Prainha começa aberto sobre a mesa. A avaliação de anaxts9 inclui perfil, imagem e crédito do Discord. A mesa mantém tamanho, posição, sombra e inclinação ao abrir e fechar. A caneta usa oito quadros do jogo. O post-it estático recebeu o movimento adaptado do papel de resposta. Ver seções 59 a 61.
 - **Contato.** Em `#contato`, o Iceberg recebe o cartão de contato. Atualizar canais, trabalhos, proporções, miniaturas e depoimentos em `src/data/portfolio.js`.
-- **Modo livre.** O Canvas carrega as quatro salas e os personagens sob demanda. A etapa 64 recuperou as animações das salas a 24 quadros por segundo e removeu a neve que caía no Centro. A neve do hero e os arremessos continuam. O mapa, as portas, as ações do pinguim e as janelas do portfólio funcionam sem servidor do jogo. O visual do jogador é independente do cartão guiado.
+- **Modo Interativo.** O Canvas carrega quatro salas e os personagens sob demanda. As portas permitem trocar de sala. Os botões de mapa e iglu foram removidos. A barra superior mantém apenas o retorno ao portfólio. O visitante abre o inventário clicando no próprio pinguim ou no distintivo da barra inferior. O visual do visitante é independente do cartão guiado.
 
 ### Para continuar localmente
 
@@ -582,7 +582,7 @@ As posições e ações atuais estão em `src/rooms/roomsConfig.js`. O visitante
 - Em `GameDock.jsx`, `GameDock.css` e `GameStage.jsx`, foram removidos o campo de fala, os botões de chat e envio, o foco por digitação e o envio de mensagens pelo visitante. **Deixar o centro da barra vazio.** Emotes, ações, bola de neve, cartão, mapa, idioma e áudio continuam disponíveis.
 - Os balões de texto usam os sprites originais `balloon.png` e `balloon-text.png` de `public/media/ui/`. A ponta foi incluída em `scripts/import-interface.ps1`. O desenho no Canvas preserva as bordas ao redimensionar, com Burbank Small de 24 px, largura virtual de 256 px e quebra de linha.
 - Uma fala por vez, visível por 4,5 s, com a primeira após 4,5 a 11 s. No Centro, ROB e anaxts9 se alternam com intervalo de 16 a 30 s entre inícios. No Café, anaxts9 fala a cada 30 a 44 s. Loja e Balada seguem sem falas automáticas. A abertura de cartões, janelas ou editor interrompe a sequência. As frases do ROB vêm de `HERO_PHRASES` e as da cliente de `bubblePt` e `bubbleEn`.
-- Ao versionar, incluir **`public/media/ui/balloon-text.png`**, ainda fora do controle de versão nesta revisão, junto com o script e as alterações em `src/`.
+- O sprite `public/media/ui/balloon-text.png` já está versionado, conforme conferência na revisão da seção 76.
 
 ## 74. Áudio, reprodução e verificações — 18/12/2026
 
@@ -596,14 +596,17 @@ As posições e ações atuais estão em `src/rooms/roomsConfig.js`. O visitante
 
 - O visitante abre o cartão clicando em si mesmo ou no distintivo inferior. O rodapé do cartão fica vazio. A barra de navegação superior mantém apenas o retorno ao portfólio. Saíram os botões superiores de edição e inventário, o mapa e o iglu. A tecla F2 continua disponível. O quadro do Café só vira. A roupa de anaxts9 nas quatro salas usa os itens 224 e 657 do cartão.
 - O jornal abre pelo botão superior esquerdo. As seções abertas por ele voltam ao jornal. O índice não inclui Clientes nem Mapa. A moldura usa as referências enviadas, o recorte medido por `scripts/measure-times-edge.mjs` e as dobras do catálogo. A notícia usa o postal 50.
-- O inventário interativo tem 5.340 opções. São 16 cores, 4.372 peças animadas, 66 peças exclusivas do cartão, 18 retratos, 407 fundos e 461 pins e bandeiras. A seleção do modo Guiado continua independente. A busca aceita nome, ID e sinônimos em português. Os títulos originais do pacote são em inglês. Entradas sem nome usam o ID.
+- **Histórico da expansão.** O inventário chegou a 5.340 opções antes da redução descrita na seção 76. As contagens de arquivos e peças abaixo se referem a essa expansão. A busca aceita nome, ID e sinônimos em português.
 - `src/data/visitorBase.js` mantém a seleção inicial e as chaves especiais. `node scripts/import-visitor.mjs` lê o acervo local e gera `src/data/visitorCatalog.json`, miniaturas, camadas e folhas de animação. Em uma importação do zero, executar também `powershell -File scripts/import-rob.ps1 -Visitor` para aplicar a paleta personalizada à rena. O importador preserva os arquivos da rena já presentes.
 - O jogo carrega imagens sob demanda. Há 34 peças com múltiplas folhas. Para as 36 sem camada de retrato, o cartão mostra uma prévia com os sprites da sala. A classificação de cabelo usa a lista original e uma estimativa pelos nomes das peças adicionais. Objetos de missão, comandos de remoção e registros sem arte utilizável ficam fora do inventário.
 - Verificar com `node scripts/test-visitor.mjs`, `node scripts/test-routes.mjs`, `node scripts/test-room-motion.mjs` e `npm run build`. Antes de publicar, recalcular o tamanho e a quantidade de arquivos. A expansão acrescentou mais de 18 mil arquivos de mídia locais. Incluir os recursos de `public/media/ui` e `public/media/penguin/clothes` no versionamento ou preparar a hospedagem correspondente.
 
-## 76. Inventário reduzido do visitante (18/12/2026)
+## 76. Inventário atual do visitante e roupas femininas (18/12/2026)
 
 - 522 opções no Interativo. São 482 peças animadas, 16 cores e 24 fundos. Pins e bandeiras foram removidos. O modo Guiado mantém sua própria seleção.
 - O filtro Roupas femininas reúne as 31 peças adicionadas em 18/12 e os cinco vestidos anteriores. As 36 peças também aparecem em Roupas, sem duplicação no inventário.
 - O filtro Puffles exibe apenas os 13 companheiros. Roupas e acessórios temáticos aparecem na categoria da peça. Acessórios reúne cabeça, rosto, pescoço e mãos. Calçados e cabelos têm filtros próprios. Os cards da PH #1736, #1974 e #1947 foram removidos junto com o filtro Retratos. A ordem de exibição é independente das camadas de animação.
-- A seleção fica em src/data/visitorBase.js e scripts/import-visitor.mjs. O importador usa o acervo local e valida o total antes de gravar o catálogo. Conferir com node scripts/test-visitor.mjs.
+- As 482 peças animadas se dividem em 170 roupas, 65 itens de cabeça, 33 de rosto, 40 de pescoço, 59 de mãos, 47 calçados, 55 cabelos e 13 puffles. Os filtros Acessórios e Roupas femininas agrupam itens já contabilizados. Os seis puffles dinossauros exclusivos do cartão continuam fora da seleção.
+- A seleção inicial fica em `src/data/visitorBase.js`. A lista `womensOutfits` em `scripts/import-visitor.mjs` contém os 31 IDs novos e seus nomes em português. O importador gera `src/data/visitorCatalog.json` e os arquivos de mídia. A ordenação e os filtros ficam em `src/data/visitorWardrobe.js` e a interface em `src/components/DraggablePlayerCard.jsx`. Ao mudar a seleção, revisar as contagens no importador e em `scripts/test-visitor.mjs`.
+- **Validação.** Na entrega, o build passou com aviso de tamanho dos pacotes. No Chrome, o filtro exibiu três páginas de 12 peças no computador e seis páginas de seis peças na tela móvel. A busca por “saia” encontrou duas peças. Na atualização deste documento, passaram novamente os testes de inventário, rotas e animações das salas.
+- **Antes de versionar**, conferir os 124 arquivos novos de mídia em `public/media/ui/` e `public/media/penguin/clothes/` e as sete exclusões intencionais de arquivos derivados dos cards da PH. Os originais permanecem no acervo local. A validação do áudio em memória e dos vídeos externos continua pendente conforme a seção 74.
