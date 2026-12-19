@@ -10,23 +10,23 @@ Use elementos originais do jogo. Conteúdo gerado por IA, inclusive arte desenha
 
 O fundo de Destaques é o item original Rookie's Giveaway (9250), copiado de `assets-master-media/media/clothing/photos/9250.png` pelo script de importação da interface.
 
-## Ponto de retomada - 18/12/2026
+## Ponto de retomada - 19/12/2026
 
-**Última entrega concluída.** No modo Interativo, foram adicionadas 31 roupas femininas originais do acervo. O filtro Roupas femininas reúne 36 peças entre as 522 opções do visitante. A seção 76 registra a seleção atual e substitui as contagens das seções 69 e 75.
+**Última entrega concluída e site publicado.** O portfólio foi otimizado, finalizado e **publicado na Vercel**. A entrada agora abre direto no modo Simples (`GuidedPortfolio`, sem a tela `ModePicker`), mantendo o acesso ao modo Interativo pelo mapa no topo e pelo rodapé. A seção 77 registra todas as entregas desta etapa (otimização de mídia/vídeos, novo visual e nome `Rob`, carregamento clássico da ilha, ajustes no jornal, avaliações, inventário com 518 itens e publicação).
 
-**Para retomar**, leia a seção 76 sobre o inventário, a seção 75 sobre a navegação e o jornal e as seções 70 a 74 sobre as decisões anteriores. A próxima alteração no Interativo aguarda definição do usuário. Preservar o modo Guiado e deixar a otimização dos vídeos para a etapa final.
+**Para retomar**, leia a seção 77 sobre as otimizações, ajustes visuais e estado de publicação, e a seção 76 sobre a estrutura do inventário.
 
-**Estado local.** Pasta `D:\edição\portfolio`, branch `club-penguin`, último commit observado `b75c7cb`. A remoção dos cards da PH e a inclusão das roupas femininas ainda estão sem commit. Preservar as alterações e conferir `git status --short` antes de editar. Não houve publicação nesta etapa. A seção 63 registra uma verificação anterior da Vercel. A pendência do teste de áudio consta na seção 74.
+**Estado local.** Pasta `D:\edição\portfolio`, branch `club-penguin`, sincronizada com `origin/club-penguin` no commit `4df4eec` (árvore de trabalho limpa antes desta atualização de documentação). As cópias otimizadas dos 4 MP4 foram geradas em `assets/videos/anaxts9-otimizados/` (fora do Git) preservando os originais em `assets/videos/anaxts9/`.
 
 ### Como está o site
 
-- **Entrada e idiomas.** A raiz abre o seletor de dois pinguins em `ModePicker.jsx`, com Guiado e Interativo. Links diretos para `#projetos`, `#mais-projetos`, `#clientes` e `#contato` abrem o guia. O idioma inicial segue o navegador (PT ou EN). O retorno ao guia recupera a posição e o estado da sessão.
-- **Início.** Em `#inicio`, o cenário com neve, árvores, placas e a marca ROB / Editor de Vídeos conduz ao Forte Nevado. A última mudança visual restaurou apenas a neve clara de 16 segundos do commit `d880267`, mantendo a paralaxe e a preferência de redução de movimento. Ver seção 62.
-- **Destaques.** Em `#projetos`, o cartão tem quatro trabalhos, busca e duas abas sempre disponíveis. O X do cartão é decorativo. O player tem fechamento próprio. A personalização soma 84 roupas e acessórios, 36 cabelos, 36 fundos e 12 cores. Cabelos, fones e chapéus ocupam a mesma posição. A restauração recupera o visual inicial e o fundo do Rookie. Ver seções 56 a 58.
+- **Entrada e idiomas.** A raiz abre diretamente no modo Simples (`GuidedPortfolio.jsx`), com pré-carregamento das fontes em `index.html` (`font-display: block`) e cache em memória dos sprites do hero para evitar flashes. O idioma inicial segue o navegador (PT ou EN). O retorno do modo Interativo recupera a posição e o estado da sessão.
+- **Início.** Em `#inicio`, o cenário com neve, árvores, placas e a marca ROB / Editor de Vídeos conduz ao Forte Nevado. A neve clara de 16 segundos do commit `d880267` foi mantida, com paralaxe e respeito à preferência de redução de movimento. Os recortes em `public/media/hero/` usam WebP. Ver seções 62 e 77.
+- **Destaques.** Em `#projetos`, o cartão tem quatro trabalhos, busca e duas abas sempre disponíveis. O X do cartão é decorativo. O player tem fechamento próprio. O visual inicial do cartão (e da restauração) agora coincide com o pinguim **Rob** do modo Interativo: cor preta `#4`, sapatos `#6044`, camisa `#4958`, cabelo `#1066`, puffle preto `#752` e fundo `#9236`. Ver seções 56 a 58 e 77.
 - **Catálogos.** Em `#mais-projetos`, as capas de Vídeos e Shorts ficam lado a lado no Centro, sem botão adicional. Cada capa reage separadamente. Os nove trabalhos verticais ficam em Shorts. Vídeos mostra “Em breve” até entrar um trabalho horizontal. A navegação aceita cliques, setas e gestos. O X e Esc retornam às capas. As dobras usam os quadros originais em `PageCorner`. Ver seções 54, 55 e 59.
-- **Clientes.** Em `#clientes`, o álbum de postais da Prainha começa aberto sobre a mesa. A avaliação de anaxts9 inclui perfil, imagem e crédito do Discord. A mesa mantém tamanho, posição, sombra e inclinação ao abrir e fechar. A caneta usa oito quadros do jogo. O post-it estático recebeu o movimento adaptado do papel de resposta. Ver seções 59 a 61.
-- **Contato.** Em `#contato`, o Iceberg recebe o cartão de contato. Atualizar canais, trabalhos, proporções, miniaturas e depoimentos em `src/data/portfolio.js`.
-- **Modo Interativo.** O Canvas carrega quatro salas e os personagens sob demanda. As portas permitem trocar de sala. Os botões de mapa e iglu foram removidos. A barra superior mantém apenas o retorno ao portfólio. O visitante abre o inventário clicando no próprio pinguim ou no distintivo da barra inferior. O visual do visitante é independente do cartão guiado.
+- **Clientes.** Em `#clientes`, o álbum de postais da Prainha começa aberto sobre a mesa. A avaliação de `anaxts9` inclui perfil e imagem, sem o selo/texto “via Discord”. A mesa mantém tamanho, posição, sombra e inclinação ao abrir e fechar. A caneta usa oito quadros do jogo. Ver seções 59 a 61 e 77.
+- **Contato.** Em `#contato`, o Iceberg recebe o cartão de contato com a frase “Seus vídeos e ideias merecem o melhor tratamento.” (PT/EN). No modo Interativo, o cabeçalho “Correio do Rob” fica oculto. Atualizar canais, trabalhos, proporções, miniaturas e depoimentos em `src/data/portfolio.js`.
+- **Modo Interativo.** O Canvas carrega as quatro salas em WebP (pré-carregando as demais em segundo plano após a primeira) e usa o carregador clássico (`IslandLoader`) dentro do quadro do jogo com as animações WebP `loading-1.webp` e `loading-2.webp`. O pinguim **Rob** usa o novo visual nas quatro salas e no cartão, com animação de dança do puffle preto corrigida pelo encadeamento oficial de `penguin.json`. O inventário do visitante soma **518 opções** (481 peças animadas, 12 puffles, 16 cores e 21 fundos). O jornal fecha por completo ao clicar no X na Reportagem. Ver seções 75 a 77.
 
 ### Para continuar localmente
 
@@ -610,3 +610,27 @@ As posições e ações atuais estão em `src/rooms/roomsConfig.js`. O visitante
 - A seleção inicial fica em `src/data/visitorBase.js`. A lista `womensOutfits` em `scripts/import-visitor.mjs` contém os 31 IDs novos e seus nomes em português. O importador gera `src/data/visitorCatalog.json` e os arquivos de mídia. A ordenação e os filtros ficam em `src/data/visitorWardrobe.js` e a interface em `src/components/DraggablePlayerCard.jsx`. Ao mudar a seleção, revisar as contagens no importador e em `scripts/test-visitor.mjs`.
 - **Validação.** Na entrega, o build passou com aviso de tamanho dos pacotes. No Chrome, o filtro exibiu três páginas de 12 peças no computador e seis páginas de seis peças na tela móvel. A busca por “saia” encontrou duas peças. Na atualização deste documento, passaram novamente os testes de inventário, rotas e animações das salas.
 - **Antes de versionar**, conferir os 124 arquivos novos de mídia em `public/media/ui/` e `public/media/penguin/clothes/` e as sete exclusões intencionais de arquivos derivados dos cards da PH. Os originais permanecem no acervo local. A validação do áudio em memória e dos vídeos externos continua pendente conforme a seção 74.
+
+## 77. Otimização, ajustes finais e publicação na Vercel (19/12/2026)
+
+**Site publicado na Vercel** a partir da branch `club-penguin` (commit `4df4eec` em `origin/club-penguin`).
+
+### Otimização de mídia, áudio, vídeos e cache
+
+- **Vídeos MP4:** geradas cópias otimizadas em `assets/videos/anaxts9-otimizados/` (1080 × 1920 @ 60 FPS, H.264, CRF 19, teto 8 Mbps, `+faststart`, originais preservados em `assets/videos/anaxts9/`), reduzindo o total de **597,32 MB para 148,73 MB (-75,1%)**.
+- **Imagens WebP:** removidos 5 arquivos órfãos de `public/media/hero/` (`beach.png`, `village.png`, `black-puffle.png`, `dojoext-trees.png`, `igloo.png`). Convertidos `public/media/hero/` (3,00 MB → 1,01 MB), `public/media/rooms/` (5,59 MB → 2,29 MB) e 489 sprites de `public/media/penguin/` em WebP sem perda (54,74 MB → 49,32 MB), atualizando as referências em `SnowHero.jsx`, `GuidedPortfolio.css`, `rooms/*/*.json`, `drawPenguin.js` e `test-visitor.mjs`.
+- **Áudio e teste corrigido:** recomprimido `src/utils/roomAudio/shop.js` (mono 22050 Hz, 32 kbps; chunk caiu de 1.778 KB para 524 KB), removida a pasta duplicada `public/media/audio/` e `src/utils/sfx.js.bak`. Atualizado `scripts/test-room-audio.mjs` para o carregamento em memória (`ArrayBuffer`), encerrando a pendência da seção 74.
+- **Carregamento e cache:** criado `vercel.json` com cache imutável de 1 ano para `/media/**`, `/fonts/**` e `/assets/**`. Adicionado `loading="lazy" decoding="async"` em imagens fora da primeira dobra, pré-carregamento das 4 fontes principais em `index.html` com `font-display: block`, cache em memória dos sprites de `SnowHero.jsx` e pré-carregamento em segundo plano das salas em `GameStage.jsx`.
+
+### Ajustes de interface, personagem e inventário
+
+- **Entrada direta no modo Simples:** removidos `ModePicker.jsx` e `ModePicker.css`. `App.jsx` inicia diretamente em `GuidedPortfolio`, mantendo o acesso ao modo Interativo pelo mapa no topo e pelo rodapé.
+- **Carregamento clássico no Interativo:** criado `IslandLoader.jsx` / `IslandLoader.css` sempre dentro do quadro do jogo (`.cp-frame` 19:12, sem pulo de tela cheia), alternando entre os WebPs animados `public/media/ui/loading-1.webp` e `public/media/ui/loading-2.webp` sobre `load-bg.webp`.
+- **Visual e nome “Rob”:** padronizado o nome de `ROB` para `Rob` em todo o site (mantendo apenas o logotipo vetorial no hero). Atualizado o pinguim Rob nas 4 salas (`roomsConfig.js`), no cartão do Interativo e no visual inicial de Destaques (`HighlightInventory.jsx`) para cor preta `#4`, sapatos `#6044`, camisa `#4958`, cabelo `#1066`, puffle preto `#752` e fundo `#9236`.
+- **Animação de dança dos puffles:** corrigido `drawPenguin.js` com `itemFrame()` e `danceChains` seguindo exatamente `crumbs/en/penguin.json` (ação `26`: introdução + loop contínuo de `#752` em `17..19`, `#756` em `7..23` e `#757` em `7..160`), além de loop contínuo para os demais puffles.
+- **Jornal, avaliações e contato:** atualizados foto e texto da Reportagem em `Newspaper.jsx` para o novo visual do Rob; o botão **X** na Reportagem agora fecha o jornal inteiro. Removido o texto e ícone “via Discord” das avaliações em `ClientMail.jsx`, `RoomOverlays.jsx` e `ClientFlyer.jsx`. Atualizada a frase de contato em `src/data/portfolio.js` para “Seus vídeos e ideias merecem o melhor tratamento.” (PT/EN) e ocultado “Correio do Rob” no modo Interativo.
+- **Inventário do visitante:** removidos o Puffle da Cadence (`#1235`) e os fundos `#9285`, `#9295` e `#9238` (junto aos 10 arquivos de mídia derivados), totalizando **518 itens** (481 peças animadas, 12 puffles, 16 cores e 21 fundos).
+
+### Validação
+
+- `npm run build`, `node scripts/test-routes.mjs`, `node scripts/test-room-motion.mjs`, `node scripts/test-room-audio.mjs` e `node scripts/test-visitor.mjs` passaram todos sem erros. Site publicado e online na Vercel.
