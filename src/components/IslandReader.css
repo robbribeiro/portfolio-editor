@@ -23,6 +23,18 @@
 .reader-mail { width:min(89vw,122dvh,1140px); left:2%; }
 .reader-creator,.reader-rob { width:100%; }
 .reader-books { width:min(96vw,133dvh,1180px); }
+/* Keep the four-column spread inside the room, above the dock. */
+.portfolio-stage .cp-frame { container-name:room; }
+@container room (min-width:790px) {
+  .island-reader > .reader-books:has(.project-catalog[data-format]) {
+    width:85.5cqw;
+    translate:0 calc(16px - 3.1cqw);
+  }
+  .reader-books .project-catalog[data-format] { aspect-ratio:1.58; }
+  .reader-books .catalog-video { width:16.6cqw; }
+  .reader-books .catalog-entry h3 { margin-top:5.2cqw; }
+  .reader-books .catalog-by { margin-top:.2cqw; }
+}
 .reader-books .catalog-book { --fold-pixel:calc(39cqw / 600); }
 /* Leave room for the full width of the unfolded corner. */
 .reader-books .catalog-cover svg { width:93%; left:.75%; translate:0 4%; }

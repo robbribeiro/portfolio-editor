@@ -98,7 +98,7 @@ export default function ProjectCatalog({works,lang,t,position,active,onPlay,onDi
     </div> : <>
       <div className="catalog-paper" aria-hidden="true" data-art={page%2}/>
       <header className="catalog-heading">
-        <h2><img src="/media/ui/camera-3158.png" alt=""/>{names[selected]}</h2>
+        <h2>{names[selected]}</h2>
         <span aria-live="polite" aria-atomic="true">{total ? pageLabel : title}</span>
       </header>
       <button className="catalog-close" onClick={onDismiss ?? (()=>choose(null))}
@@ -106,7 +106,6 @@ export default function ProjectCatalog({works,lang,t,position,active,onPlay,onDi
         <PageCorner sprite="folio-close_right"/>
       </button>
       {!total ? <div className="catalog-empty">
-        <img src="/media/ui/camera-3158.png" alt=""/>
         <div><p>{pt?"Em breve":"Coming soon"}</p>
           <button onClick={()=>choose(null)}>{pt?"Voltar aos catálogos":"Back to catalogs"}</button>
         </div>

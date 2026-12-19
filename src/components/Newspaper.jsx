@@ -19,7 +19,7 @@ export default function Newspaper({ lang, open, visible }) {
   const dialog = useRef(null);
   const returnFocus = useRef(null);
   const back = () => story ? setStory(false) : open(null);
-  const headline = pt ? "Rob lança portfólio na ilha!" : "Rob unveils his portfolio!";
+  const headline = pt ? "Luz, câmera... pinguinando!" : "Lights, camera... waddle!";
   const index = [
     [pt ? "Reportagem" : "Cover story", () => setStory(true)],
     [pt ? "O editor" : "The editor", () => open("rob")],
@@ -91,15 +91,15 @@ export default function Newspaper({ lang, open, visible }) {
         <h2 tabIndex={-1}>{headline}</h2>
         <div className="times-story">
           <div>
-            <p>{pt ? "Quem passou pelo Centro hoje talvez tenha visto um pinguim preto de moletom roxo acompanhado do seu puffle preto. Ele é Rob, o editor de vídeos que acaba de transformar a ilha em seu portfólio." :
-              "Anyone in Town today might have spotted a black penguin in a purple hoodie with his black puffle. That’s Rob, the video editor who just turned the island into his portfolio."}</p>
-            <p>{pt ? "A estreia traz cortes das lives de anaxts9. Em “Sai amiga sai”, o aviso já está no título. Para descobrir se deu tempo de escapar, clique na pinguim de moletom roxo e abra o primeiro vídeo." :
-              "The first collection features highlights from anaxts9’s streams. The title of “Sai amiga sai” already gives you a warning: get out of there! Click the penguin in the purple hoodie and play the first video to see if she made it."}</p>
+            <p>{pt ? "Tem shorts novos na Loja! Nossa equipe correu até lá para experimentar um par. Só havia um probleminha... Como é que se veste um vídeo?" :
+              "New shorts at the Gift Shop! Our reporters waddled over to try on a pair. There was just one little problem... How do you wear a video?"}</p>
+            <p>{pt ? "Quem desvendou o mistério foi Rob. O editor de vídeos acaba de lançar seu portfólio na ilha! Para a estreia, ele reuniu nove momentos das lives de anaxts9 no catálogo de Shorts." :
+              "Rob solved the mystery. The video editor just launched his portfolio on the island! For opening day, he packed the Shorts catalog with nine highlights from anaxts9’s streams."}</p>
           </div>
           <div>
             <button className="times-lead" onClick={()=>open("books")}><img className="press-scene" src="/media/ui/postcard-50.png" alt={pt ? "Abrir catálogo" : "Open catalog"}/></button>
-            <p>{pt ? "Na Loja, o livro de Shorts reúne os cortes. Prefere uma visita guiada? Use “Voltar ao portfólio” para ver os destaques. E, se quiser falar com o editor, é só clicar no Rob!" :
-              "The Shorts book in the Gift Shop has the full collection. For a guided tour, choose “Back to portfolio” to see the highlights. Want to talk to the editor? Just click on Rob!"}</p>
+            <p>{pt ? "Clique na foto e procure “Sai amiga sai”. Será que deu tempo de fugir? Nosso repórter ainda está debaixo da mesa." :
+              "Click the photo and look for “Sai amiga sai”. Did she get away in time? Our reporter is still hiding under the desk."}</p>
           </div>
         </div>
       </article>}
