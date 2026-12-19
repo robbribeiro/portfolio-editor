@@ -79,7 +79,7 @@ export default function ProjectCatalog({works,lang,t,position,active,onPlay,onDi
         <div key={format} className="catalog-book" data-book={format}>
           <button type="button" data-cover={format} aria-label={name} onClick={()=>choose(format)}>
             <span className="catalog-cover">
-              <img src={`/media/ui/catalog-${format}.png`} alt="" width="600" height="813"/>
+              <img src={`/media/ui/catalog-${format}.png`} alt="" width="600" height="813" loading="lazy" decoding="async"/>
               <svg viewBox="0 0 600 180" aria-hidden="true">
                 <text x="290" y="143">{name.toUpperCase()}</text>
                 <text x="290" y="135" fill="#ffe332">{name.toUpperCase()}</text>

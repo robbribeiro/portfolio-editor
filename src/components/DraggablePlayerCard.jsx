@@ -50,7 +50,7 @@ function Thumbnail({item}) {
       backgroundSize:"350%", backgroundPosition:item.id===5060 ? "72% 80%" : "73% 78%",
     }}/>;
   }
-  if (!item.preview) return <img src={iconUrl(item)} alt="" draggable="false"/>;
+  if (!item.preview) return <img src={iconUrl(item)} alt="" draggable="false" loading="lazy" decoding="async"/>;
   const [file,x,y,w,h,width,height] = item.preview;
   return <span className="visitor-sprite" style={{
     aspectRatio:w+"/"+h, width:82*w/Math.max(w,h)+"%",

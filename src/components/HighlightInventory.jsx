@@ -102,7 +102,7 @@ function Inventory({ dressing, lang, works, t, outfit, onChange, onSelect, creat
       {visible.map(item => dressing ?
         <button className="inventory-piece" key={item.id} aria-label={item[lang]}
           aria-pressed={outfit[item.slot]===item.value} onClick={()=>equip(item)}>
-          <img src={"/media/ui/wardrobe-"+item.id+".png"} alt="" draggable="false"/>
+          <img src={"/media/ui/wardrobe-"+item.id+".png"} alt="" draggable="false" loading="lazy" decoding="async"/>
           <span className="inventory-name" aria-hidden="true">{item[lang]}</span>
         </button> :
         <button className="inventory-video" key={item.id} aria-label={t.playLabel(item.title)}

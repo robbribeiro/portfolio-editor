@@ -31,13 +31,13 @@ export default function ClientMail({ creators, lang, t, onClose }) {
       <header className="mail-sender">
         <h3>{title}</h3>
         <a className="client-profile" href={client.profile} target="_blank" rel="noopener noreferrer">
-          <img src={client.avatar} alt="" />
+          <img src={client.avatar} alt="" loading="lazy" decoding="async" />
           <span><strong>{client.name}</strong>
             <small>{count} {count === 1 ? t.projectSingular : t.projectPlural}</small>
             <span className="client-channel">{t.viewChannel}</span>
           </span>
         </a>
-        <img className="mail-carrier" src={client.postcard ?? "/media/ui/folio-penguin.png"} alt="" />
+        <img className="mail-carrier" src={client.postcard ?? "/media/ui/folio-penguin.png"} alt="" loading="lazy" decoding="async" />
       </header>
       <div className="mail-letter">
         <p><img src="/media/ui/mailbook-send.png" alt="" />{pt ? "Para Rob" : "To Rob"}</p>

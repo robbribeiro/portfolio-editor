@@ -94,7 +94,7 @@ export default function GuidedPortfolio({lang,t,setLang,onExplore,reelPosition,h
         <div className="berg-island"/>
       </div>
       <div className="guide-inner">
-        <div className="postcard"><article><img className="postman" src="/media/ui/folio-penguin.png" alt=""/><ContactPanel lang={lang} t={t}/></article></div>
+        <div className="postcard"><article><img className="postman" src="/media/ui/folio-penguin.png" alt="" loading="lazy" decoding="async"/><ContactPanel lang={lang} t={t}/></article></div>
       </div>
     </section>
     <footer className="guide-footer">

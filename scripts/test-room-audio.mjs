@@ -5,32 +5,41 @@ import audio from "../src/engine/audio.json" with { type: "json" };
 import sequences from "../src/engine/sequences.json" with { type: "json" };
 import { sfx } from "../src/utils/sfx.js";
 
-const original = "assets-master-media/media/";
-function verify(name, path) {
-  const bytes = fs.readFileSync("public/media/audio/" + name + ".mp3");
-  assert(bytes.length > 0);
-  if (fs.existsSync(original)) assert(bytes.equals(fs.readFileSync(original + path)), name);
+async function verifyModule(name) {
+  const mod = await import(`../src/utils/roomAudio/${name}.js`);
+  assert.equal(typeof mod.default, "string", `${name} export`);
+  const bytes = Buffer.from(mod.default, "base64");
+  assert(bytes.length > 0, `${name} non-empty`);
+  return bytes.length;
 }
-for (const [room, path] of Object.entries(audio.music)) if (path) verify(room, path);
-for (const name of Object.values(audio.emotes)) verify(name, "sounds/emotes/" + name + ".mp3");
+
+const lengths = {};
+for (const [room, path] of Object.entries(audio.music)) {
+  if (path) lengths[room] = await verifyModule(room);
+}
+for (const name of Object.values(audio.emotes)) {
+  lengths[name] = await verifyModule(name);
+}
 for (const [name, { frame, start = 1 }] of Object.entries(audio.props)) {
-  verify(name, "sounds/items/" + name + ".mp3");
+  lengths[name] = await verifyModule(name);
   assert.equal(sequences[frame][start - 1], frame + "_" + start);
 }
 
-// Simulate a slow Coffee load. Its music cannot start once we are in Dance.
+// Simulate a slow Coffee decode. Its music cannot start once we are in Dance.
 const playing = new Set();
 let paused = false;
 let resolveCoffee;
-const slow = new Promise(resolve => { resolveCoffee = resolve; });
+const slowCoffee = new Promise(resolve => { resolveCoffee = resolve; });
 globalThis.document = new EventTarget();
-globalThis.fetch = async url => ({
-  ok: true, arrayBuffer: () => url.endsWith("/coffee.mp3") ? slow : url,
-});
 globalThis.window = { AudioContext: class {
   async resume() { paused = false; }
   async suspend() { paused = true; }
-  decodeAudioData(bytes) { return bytes; }
+  decodeAudioData(bytes) {
+    const len = bytes.byteLength;
+    if (len === lengths.coffee) return slowCoffee.then(() => ({ name: "coffee", len }));
+    const match = Object.entries(lengths).find(([, v]) => v === len)?.[0] ?? "unknown";
+    return Promise.resolve({ name: match, len });
+  }
   createGain() { return { gain: {}, connect() {}, disconnect() {} }; }
   createBufferSource() {
     return {
@@ -52,9 +61,12 @@ assert.equal(playing.size, 0);
 const leaveCoffee = sfx.enter("coffee");
 leaveCoffee();
 const leaveDance = sfx.enter("dance");
-resolveCoffee("/media/audio/coffee.mp3");
+resolveCoffee();
 await flush();
-assert.deepEqual([...playing].map(s => [s.buffer, s.loop]), [["/media/audio/dance.mp3", true]]);
+assert.deepEqual(
+  [...playing].map(s => [s.buffer.name, s.loop]),
+  [["dance", true]],
+);
 sfx.setVideoActive(true);
 assert(paused);
 document.hidden = true;

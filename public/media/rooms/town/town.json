@@ -1,7 +1,7 @@
 {
 	"textures": [
 		{
-			"image": "town-0.png",
+			"image": "town-0.webp",
 			"format": "RGBA8888",
 			"size": {
 				"w": 1947,
@@ -3987,7 +3987,7 @@
 			]
 		},
 		{
-			"image": "town-1.png",
+			"image": "town-1.webp",
 			"format": "RGBA8888",
 			"size": {
 				"w": 486,

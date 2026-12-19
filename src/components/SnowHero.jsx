@@ -76,7 +76,7 @@ export default function SnowHero({lang}) {
     let disposed = false;
     const assets = ["dock","snow","left_sign","right_sign"].map(name => {
       const image = new Image();
-      image.src = "/media/hero/" + name + ".png";
+      image.src = "/media/hero/" + name + ".webp";
       return image;
     });
     const resize = new ResizeObserver(render);

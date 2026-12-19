@@ -1,7 +1,7 @@
 {
 	"textures": [
 		{
-			"image": "dance-0.png",
+			"image": "dance-0.webp",
 			"format": "RGBA8888",
 			"size": {
 				"w": 2047,
@@ -11637,7 +11637,7 @@
 			]
 		},
 		{
-			"image": "dance-1.png",
+			"image": "dance-1.webp",
 			"format": "RGBA8888",
 			"size": {
 				"w": 1442,
@@ -11898,7 +11898,7 @@
 			]
 		},
 		{
-			"image": "dance-2.png",
+			"image": "dance-2.webp",
 			"format": "RGBA8888",
 			"size": {
 				"w": 1442,
@@ -12159,7 +12159,7 @@
 			]
 		},
 		{
-			"image": "dance-3.png",
+			"image": "dance-3.webp",
 			"format": "RGBA8888",
 			"size": {
 				"w": 1442,
@@ -12420,7 +12420,7 @@
 			]
 		},
 		{
-			"image": "dance-4.png",
+			"image": "dance-4.webp",
 			"format": "RGBA8888",
 			"size": {
 				"w": 2001,

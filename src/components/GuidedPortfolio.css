@@ -11,7 +11,7 @@
 .guide-lang svg { width:17px; height:17px; }
 
 .guide {
-  --cove-water:url('/media/hero/open-water.png') center/100% 100% no-repeat;
+  --cove-water:url('/media/hero/open-water.webp') center/100% 100% no-repeat;
 }
 .guide-contact {
   /* The upper part of the room is transparent. Let it overlap the Cove. */
@@ -28,7 +28,7 @@
 .berg-scenery { position:absolute; inset:calc(-1 * var(--berg-overlap)) 0 0; pointer-events:none; z-index:-1; }
 .berg-island {
   width:100%; aspect-ratio:1520/960;
-  background:url('/media/hero/berg.png') center/100% 100% no-repeat;
+  background:url('/media/hero/berg.webp') center/100% 100% no-repeat;
   -webkit-mask-image:linear-gradient(to bottom,#000 88%,transparent 100%);
   mask-image:linear-gradient(to bottom,#000 88%,transparent 100%);
 }
@@ -144,7 +144,7 @@
 .forts-scene {
   position:absolute; z-index:-1; top:0; left:0; width:var(--scene-width); aspect-ratio:1520/960;
   mask-image:linear-gradient(black 87%,transparent);
-  background:url('/media/hero/forts.png') center/100% 100% no-repeat;
+  background:url('/media/hero/forts.webp') center/100% 100% no-repeat;
   pointer-events:none;
 }
 .forts-scene > * { position:absolute; left:76.35%; top:8%; transform:translate(-50%,-50%); font:800 1.1vw/1 var(--font-display); color:#251914; }
@@ -167,14 +167,14 @@
   width:var(--scene-width); aspect-ratio:1520/540;
   left:0; top:calc(var(--scene-width) * -320 / 1520);
   background:
-    url('/media/hero/forts-gate.png') center/100% 100% no-repeat,
-    url('/media/hero/igloo-bank.png') center bottom/100% 88% no-repeat;
+    url('/media/hero/forts-gate.webp') center/100% 100% no-repeat,
+    url('/media/hero/igloo-bank.webp') center bottom/100% 88% no-repeat;
 }
 @media(max-aspect-ratio:3/4) {
   .guide-projects::after {
     content:""; position:absolute; pointer-events:none; z-index:-3;
     left:0; top:-45vw; width:27vw; aspect-ratio:325/465; scale:-1 1;
-    background:url('/media/hero/shack-trees_2.png') center/contain no-repeat;
+    background:url('/media/hero/shack-trees_2.webp') center/contain no-repeat;
   }
 }
 @font-face { font-family:FaceFront; src:url('/fonts/CCFaceFront-Bold-Italic.woff2') format('woff2'); font-display:swap; }
@@ -187,7 +187,7 @@
   /* Tuck the fort behind the lower left corner of the Highlights card. */
   content:""; position:absolute; z-index:-1;
   left:clamp(16%,47.5% - 500px,25%); bottom:10.75vw; width:18.5%; aspect-ratio:412/435;
-  background:url('/media/hero/red-fort.png') center/contain no-repeat;
+  background:url('/media/hero/red-fort.webp') center/contain no-repeat;
   pointer-events:none;
 }
 @media(max-width:1050px) {
@@ -222,8 +222,8 @@
   width:100%; aspect-ratio:1520/1180;
   pointer-events:none; z-index:-1;
   background:
-    url('/media/hero/town.png') center bottom/100% auto no-repeat,
-    url('/media/hero/igloo-bank.png') center 6%/134% 48% no-repeat;
+    url('/media/hero/town.webp') center bottom/100% auto no-repeat,
+    url('/media/hero/igloo-bank.webp') center 6%/134% 48% no-repeat;
   mask-image:linear-gradient(black 94%,transparent);
 }
 /* The catalog grows on narrow screens. Keep the exit aligned with the
@@ -231,7 +231,7 @@
 .more-work::before {
   content:""; position:absolute; z-index:-1; pointer-events:none;
   left:0; bottom:calc(100cqw * 104 / 1520); width:100%; aspect-ratio:1520/158;
-  background:url('/media/hero/town.png') center bottom/100% auto no-repeat;
+  background:url('/media/hero/town.webp') center bottom/100% auto no-repeat;
   mask-image:linear-gradient(transparent,black 53%);
 }
 @media(max-width:720px) {
@@ -253,34 +253,34 @@
 .cove-trail {
   position:absolute; width:100%; aspect-ratio:1520/460; top:calc(-100cqw * 280 / 1520);
   background:
-    url('/media/hero/forest-sign.png') 8.7% 84% / 4.8% auto no-repeat,
-    url('/media/hero/forest-tree.png') -2% 45% / 11% auto no-repeat,
-    url('/media/hero/middle.png') 110% 34% / 47% auto no-repeat,
-    url('/media/hero/snowy-tree.png') 53% 41% / 10% auto no-repeat,
-    url('/media/hero/cove-rock_2.png') 48% 55% / 5% auto no-repeat,
+    url('/media/hero/forest-sign.webp') 8.7% 84% / 4.8% auto no-repeat,
+    url('/media/hero/forest-tree.webp') -2% 45% / 11% auto no-repeat,
+    url('/media/hero/middle.webp') 110% 34% / 47% auto no-repeat,
+    url('/media/hero/snowy-tree.webp') 53% 41% / 10% auto no-repeat,
+    url('/media/hero/cove-rock_2.webp') 48% 55% / 5% auto no-repeat,
     url('/media/hero/cove-trail.svg') center/100% 100% no-repeat;
 }
 .cove-shore {
   position:absolute; top:0; width:100%; aspect-ratio:1520/960;
-  background:url('/media/hero/cove.png') center/100% 100% no-repeat;
+  background:url('/media/hero/cove.webp') center/100% 100% no-repeat;
   mask-image:linear-gradient(black 99%,transparent);
 }
 .cove-scenery::after {
   content:""; position:absolute; left:0; top:55.7vw; width:36vw; height:17.5vw;
-  background:url('/media/hero/dock-coast.png') center/100% 100% no-repeat;
+  background:url('/media/hero/dock-coast.webp') center/100% 100% no-repeat;
   mask-image:linear-gradient(transparent 26%,black 40%,black 85%,transparent),linear-gradient(90deg,black 86%,transparent);
   mask-composite:intersect;
 }
 .cove-bank-tree {
   position:absolute; z-index:-1; pointer-events:none; left:-2.4vw; top:51.8vw;
   width:14vw; aspect-ratio:303/300;
-  background:url('/media/hero/snowy-tree.png') center/contain no-repeat;
+  background:url('/media/hero/snowy-tree.webp') center/contain no-repeat;
 }
 .cove-shore-rocks {
   position:absolute; z-index:-1; pointer-events:none; left:28.4vw; top:58.7vw; width:10.6vw; aspect-ratio:1;
   background:
-    url('/media/hero/cove-rock_2.png') right 75%/36% auto no-repeat,
-    url('/media/hero/cove-rock_1.png') left 67%/84% auto no-repeat;
+    url('/media/hero/cove-rock_2.webp') right 75%/36% auto no-repeat,
+    url('/media/hero/cove-rock_1.webp') left 67%/84% auto no-repeat;
 }
 @media(max-width:1100px) {
   .guide-contact .guide-inner { width:min(70%,720px); }
