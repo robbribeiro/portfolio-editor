@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { failedRooms, loadRoomArt, roomArt } from "../engine/roomArt.js";
 import { RoomMotion } from "../engine/roomMotion.js";
-import { ArrowLeft, Clapperboard, Coffee, Mail, BookOpen, Wrench, Copy, Trash2 } from "lucide-react";
+import { ArrowLeft, BookOpen, Copy, Trash2 } from "lucide-react";
 import GameDock from "./GameDock";
 import { ROOMS, VIRTUAL_H, VIRTUAL_W } from "../rooms/roomsConfig";
 import { angleToDir, walkRoute, pointInPolygon } from "../engine/geometry";
 import { drawPenguin, FPS, actionLength, equippedAction } from "../engine/drawPenguin";
+import { sceneItems } from "../data/visitorWardrobe";
 import DraggablePlayerCard, { Portrait } from "./DraggablePlayerCard";
 import { HERO_PHRASES } from "../data/portfolio";
 import { sfx } from "../utils/sfx";
@@ -72,7 +73,7 @@ export default function GameStage({
   });
 
   const playerLookRef = useRef(playerLook);
-  playerLookRef.current = playerLook;
+  playerLookRef.current = {...playerLook, items:sceneItems(playerLook.items)};
 
   const [playerCardOpen, setPlayerCardOpen] = useState(false);
   const playerCardOpenRef = useRef(playerCardOpen);
@@ -631,15 +632,6 @@ export default function GameStage({
         <button type="button" className="return-guide" onClick={onReturn} autoFocus>
           <ArrowLeft aria-hidden="true"/><span>{lang === "pt" ? "Voltar ao portfólio" : "Back to portfolio"}</span>
         </button>
-        {[
-          ["books", t.projectsTitle, Clapperboard],
-          ["clients", t.clientsTitle, Coffee],
-          ["contact", t.buildings.loja.sub, Mail],
-        ].map(([key,label,Icon]) =>
-          <button key={key} type="button" onClick={() => onOpenOverlay(key)}>
-            <Icon aria-hidden="true" />{label}
-          </button>
-        )}
       </nav>
       {/* =====================================================================
           19:12 AUTHENTIC CLUB PENGUIN FLASH GAME STAGE (1520 x 960)
@@ -660,36 +652,6 @@ export default function GameStage({
             onClick={() => onOpenOverlay("news")} />
           <button type="button" className="game-tool game-mail" title={lang === "pt" ? "Cartas dos clientes" : "Client postcards"}
             onClick={() => onOpenOverlay("mail")} />
-        </div>
-
-        {/* Room editor and visitor wardrobe */}
-        <div
-          className="absolute right-2.5 top-2.5 z-35 flex items-center gap-1.5 sm:right-3.5 sm:top-3.5"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setEditorMode((v) => !v);
-            }}
-            title="Editor de Sala (F2)"
-            className={`cp-card hidden h-9 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-xs font-extrabold transition sm:flex sm:h-10 ${
-              editorMode ? "bg-lime-300 text-slate-950" : "bg-slate-900/85 text-sky-200 hover:bg-slate-900"
-            }`}
-          >
-            <Wrench className="h-3.5 w-3.5" />
-            <span>{editorMode ? "F2 ON" : "F2"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setPlayerCardOpen((v) => !v);
-            }}
-            className="cp-card flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-b from-amber-300 to-amber-500 px-2.5 text-slate-950 transition hover:-translate-y-0.5 sm:h-10 sm:px-3"
-          >
-            <span className="font-display text-sm leading-none font-extrabold sm:text-base">{lang === "pt" ? "Meu pinguim" : "My penguin"}</span>
-          </button>
         </div>
 
         {/* F2 LIVE ROOM BUILDER HUD PANEL */}
@@ -741,18 +703,16 @@ export default function GameStage({
         )}
 
         {/* =====================================================================
-            AUTHENTIC BOTTOM CLUB PENGUIN DOCK + MAP + ROOM CATALOG
+            AUTHENTIC BOTTOM CLUB PENGUIN DOCK + ROOM CATALOG
             ===================================================================== */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex items-end justify-between"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex items-end justify-end"
           onClick={e => e.stopPropagation()}
         >
-          <button type="button" title={t.mapBtn} className="game-tool game-map"
-            onClick={() => onOpenOverlay("map")} />
           <GameDock {...{
-            lang, t, scene, menu, setMenu, sendEmote, triggerAction, snowballMode, setSnowballMode,
+            lang, t, menu, setMenu, sendEmote, triggerAction, snowballMode, setSnowballMode,
             playerCardOpen, setPlayerCardOpen,
-            onChangeScene, onLangChange, sfxEnabled, onToggleSfx, onOpenOverlay,
+            onLangChange, sfxEnabled, onToggleSfx,
           }} />
           {/* Bottom-Right Room Catalog Icon (Penguin Style / Projects / Menu) */}
           <div className="mb-1 mr-1 flex w-[11%] shrink-0 justify-end sm:mb-3 sm:mr-3">
@@ -783,7 +743,7 @@ export default function GameStage({
           </div>
         </div>
 
-        {/* Portfolio Overlays (Projects, Clients, Contact, Map) */}
+        {/* Portfolio Overlays (Projects, Clients, Contact) */}
         {children}
       </div>
 
@@ -791,8 +751,8 @@ export default function GameStage({
       <p className="touch-hint">{t.plazaHintMobile}</p>
       <p className="key-hint mt-2 text-center text-[11px] font-semibold text-sky-100/85 sm:text-xs">
         {lang === "pt"
-          ? "Clique para andar • [D] Dançar • [W] Acenar • [S] Sentar (8 direções) • [T] Bola de Neve • [E] Emotes • [F2] Editor de Sala"
-          : "Click to walk • [D] Dance • [W] Wave • [S] Sit (8-dir) • [T] Snowball • [E] Emotes • [F2] Room Editor"}
+          ? "Clique para andar • [D] Dançar • [W] Acenar • [S] Sentar (8 direções) • [T] Bola de Neve • [E] Emotes"
+          : "Click to walk • [D] Dance • [W] Wave • [S] Sit (8-dir) • [T] Snowball • [E] Emotes"}
       </p>
     </main>
   );

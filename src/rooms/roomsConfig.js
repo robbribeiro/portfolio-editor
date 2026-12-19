@@ -1,3 +1,4 @@
+import { CREATORS } from "../data/portfolio.js";
 import layouts from "./layouts.json" with { type: "json" };
 
 export const VIRTUAL_W = 1520;
@@ -11,9 +12,11 @@ const rob = {
   items: ["reindeer"],
 };
 
+const { body, head } = CREATORS.find(c => c.id === "anaxts9").outfit;
 const anaxts9 = {
   name: "anaxts9",
   colorId: "pink",
+  items: [String(body), String(head)],
   onClickOverlay: { creatorId: "anaxts9" },
 };
 

@@ -39,6 +39,16 @@ async function loadSheet(key) {
   image.src = path + ".png";
   const [, poses] = await Promise.all([image.decode(), clothing ? fetch(path+".json").then(r=>r.json()) : null]);
   if (clothing) {
+    const pages = new Set(Object.values(poses).map(p=>p[6]).filter(Boolean));
+    if (pages.size) {
+      image.pages = {};
+      await Promise.all([...pages].map(async index=>{
+        const page = new Image();
+        page.src = path+"-"+index+".png";
+        await page.decode();
+        image.pages[index] = page;
+      }));
+    }
     frames[key] = poses;
     clothesCache.add(key);
     // Keep at most two full outfits decoded. Worn items are refreshed in layer().
@@ -81,6 +91,7 @@ function bodyFor(sheet, key, color) {
 
 export function drawPenguin(ctx, p, tick = 0) {
   if (!frames || !images.player || !images.base) return;
+  let ready = true;
   const solo = p.items?.length === 1 ? p.items[0] : null;
   if (special[solo]) {
     const sheet = solo + "Action";
@@ -92,14 +103,15 @@ export function drawPenguin(ctx, p, tick = 0) {
   const color = colors.find(c => c.key === p.colorId) ?? colors[0];
   function layer(sheet, key) {
     if (!images[sheet]) {
+      ready = false;
       if (!loading.has(sheet)) loadSheet(sheet).catch(error => console.error(sheet, error));
       return;
     }
     if (clothesCache.delete(sheet)) clothesCache.add(sheet);
     const pose = frames[sheet]?.[key];
     if (!pose) return;
-    const [x,y,w,h,dx,dy] = pose;
-    ctx.drawImage(images[sheet],x,y,w,h,dx,dy,w,h);
+    const [x,y,w,h,dx,dy,page] = pose;
+    ctx.drawImage(page ? images[sheet].pages[page] : images[sheet],x,y,w,h,dx,dy,w,h);
   }
   ctx.save();
   ctx.translate(p.x,p.y);
@@ -121,4 +133,5 @@ export function drawPenguin(ctx, p, tick = 0) {
     layer(item,staticPose ? frame.replace(/_\d+$/, "_1") : frame);
   }
   ctx.restore();
+  return ready;
 }

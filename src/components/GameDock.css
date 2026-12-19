@@ -35,7 +35,6 @@
 .sit-picker { display:grid; grid-template-columns:repeat(2,var(--cell)); background:url(/media/ui/sit.png) center/64% auto no-repeat; }
 .sit-picker button:hover { opacity:.45; }
 .game-tool { width:clamp(32px,6.6cqw,84px); aspect-ratio:1; background:center/contain no-repeat; pointer-events:auto; }
-.game-map { background-image:url(/media/ui/map-button.png); margin:0 0 1cqw 2cqw; }
 /* Shop.js places the 154 × 116 book at (1340,1055) with origin (0,2). */
 .game-tool.shop-catalog {
   position:absolute; right:calc(26 * 100cqw / 1520); bottom:calc(21 * 100cqw / 1520);
@@ -43,7 +42,6 @@
 }
 .game-news { background-image:url(/media/ui/news-button.png); }
 .game-mail { background-image:url(/media/ui/mail-button.png); }
-.game-map:hover { background-image:url(/media/ui/map-button-hover.png); }
 .game-news:hover { background-image:url(/media/ui/news-button-hover.png); }
 .game-mail:hover { background-image:url(/media/ui/mail-button-hover.png); }
 @container (max-width: 760px) {

@@ -18,9 +18,9 @@ function DockButton({ label, icon, active, onClick, children }) {
 }
 
 export default function GameDock({
-  lang, t, scene, menu, setMenu, sendEmote, triggerAction, snowballMode, setSnowballMode,
+  lang, t, menu, setMenu, sendEmote, triggerAction, snowballMode, setSnowballMode,
   playerCardOpen, setPlayerCardOpen,
-  onChangeScene, onLangChange, sfxEnabled, onToggleSfx, onOpenOverlay,
+  onLangChange, sfxEnabled, onToggleSfx,
 }) {
   const pt = lang === "pt";
   function select(next = null) {
@@ -77,8 +77,6 @@ export default function GameDock({
       <div className="dock-space" aria-hidden="true" />
       <DockButton icon="badge-member" label={pt ? "Meu pinguim" : "My penguin"} active={playerCardOpen}
         onClick={() => { select(); setPlayerCardOpen(v => !v); }} />
-      <DockButton icon="igloo-icon" label={scene === "plaza" ? t.mapBtn : t.backToPlaza}
-        onClick={() => { select(); scene === "plaza" ? onOpenOverlay("map") : onChangeScene("plaza"); }} />
       <DockButton label={pt ? "English" : "Português"} onClick={() => { select(); onLangChange(pt ? "en" : "pt"); }}>
         {lang.toUpperCase()}
       </DockButton>

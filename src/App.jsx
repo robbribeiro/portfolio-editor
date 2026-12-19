@@ -6,7 +6,6 @@ import Newspaper from "./components/Newspaper";
 import {
   ClientsOverlay,
   ContactOverlay,
-  MapOverlay,
 } from "./components/RoomOverlays";
 import { CREATORS, I18N } from "./data/portfolio";
 import { sfx } from "./utils/sfx";
@@ -117,14 +116,6 @@ export default function App() {
         {overlay === "clients" && <ClientsOverlay onProjects={() => openSection("books")} lang={lang} t={t} onClose={closeOverlay} />}
         {overlay === "contact" && (
           <ContactOverlay lang={lang} t={t} onClose={closeOverlay} />
-        )}
-        {overlay === "map" && (
-          <MapOverlay lang={lang}
-            scene={roomState.scene}
-            t={t}
-            onJump={(r) => handleChangeScene(r)}
-            onClose={closeOverlay}
-          />
         )}
 
       </GameStage>

@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { PaperDoll } from "./PaperDoll";
+import PageCorner from "./PageCorner";
 import { CREATORS } from "../data/portfolio";
 import "./Newspaper.css";
+import "./TimesCrop.css";
 
 const creator = CREATORS.find(c => c.id === "anaxts9");
 
@@ -22,9 +24,7 @@ export default function Newspaper({ lang, open, visible }) {
     [pt ? "Reportagem" : "Cover story", () => setStory(true)],
     [pt ? "O editor" : "The editor", () => open("rob")],
     [pt ? "Projetos" : "Projects", () => open("books")],
-    [pt ? "Clientes" : "Clients", () => open("clients")],
     [pt ? "Cartas" : "Postcards", () => open("mail")],
-    [pt ? "Mapa da ilha" : "Island map", () => open("map")],
     [pt ? "Contato" : "Contact", () => open("contact")],
   ];
   useLayoutEffect(() => {
@@ -53,7 +53,9 @@ export default function Newspaper({ lang, open, visible }) {
       <header>
         <h1 className="sr-only">Club Penguin Times</h1>
         <b>{pt ? "Edição nº 1" : "Issue #1"}</b>
-        <button className="times-close" aria-label={story ? (pt ? "Voltar à capa" : "Front page") : (pt ? "Fechar jornal" : "Close newspaper")} onClick={back}/>
+        <button className="times-close" aria-label={story ? (pt ? "Voltar à capa" : "Front page") : (pt ? "Fechar jornal" : "Close newspaper")} onClick={back}>
+          <PageCorner sprite="folio-close_right"/>
+        </button>
       </header>
       <div className="times-line">
         <span>{pt ? "Jornal gratuito da ilha • Especial de lançamento" : "Free island newspaper • Launch special"}</span>
@@ -101,8 +103,9 @@ export default function Newspaper({ lang, open, visible }) {
           </div>
         </div>
       </article>}
-      <footer><button onClick={()=>setStory(!story)}>
+      <footer><span className="times-edge" aria-hidden="true"/><button onClick={()=>setStory(!story)}>
         {story ? (pt ? "← Voltar à capa" : "← Front page") : (pt ? "Leia a matéria →" : "Read the story →")}
+        <PageCorner sprite="folio-page_right"/>
       </button></footer>
     </div>
   </dialog>;

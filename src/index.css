@@ -203,7 +203,6 @@ dialog .island-map { width:min(96vw,132dvh,980px); }
 }
 
 @media (pointer:coarse) {
-  .cp-frame button[title$="(F2)"] { display:none; }
   .island-map nav button { min-height:32px; }
 }
 @media (pointer:coarse) and (orientation:landscape) {

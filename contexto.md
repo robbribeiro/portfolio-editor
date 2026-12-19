@@ -10,7 +10,9 @@ Use elementos originais do jogo. Conteúdo gerado por IA, inclusive arte desenha
 
 O fundo de Destaques é o item original Rookie's Giveaway (9250), copiado de `assets-master-media/media/clothing/photos/9250.png` pelo script de importação da interface.
 
-## Ponto de retomada — 18/12/2026
+## Ponto de retomada - 18/12/2026
+
+**Atualização do inventário.** A seção 76 substitui os números e a seleção das seções 69 e 75 no modo Interativo.
 
 **Leia primeiro as seções 70 a 74.** Este resumo e essas seções prevalecem sobre o histórico anterior. O trabalho atual é terminar o modo **Interativo**. A última entrega removeu a digitação e ajustou as falas dos personagens. A próxima funcionalidade ainda será definida pelo usuário. Manter o modo Guiado funcionando e deixar a otimização dos vídeos para depois.
 
@@ -589,3 +591,18 @@ As posições e ações atuais estão em `src/rooms/roomsConfig.js`. O visitante
 - **Testes locais.** O último `npm run build` passou com aviso de tamanho dos pacotes. Foram conferidos os cartões nas quatro salas, layout móvel, busca, paginação, cópia do Discord, retorno do vídeo, barra vazia, atalho de emotes e duração dos balões. Na revisão do documento passaram `node scripts/test-routes.mjs`, `node scripts/test-room-motion.mjs` e `node scripts/test-visitor.mjs`.
 - **Pendência de teste.** `node scripts/test-room-audio.mjs` falhou na linha 57. A asserção espera `/media/audio/dance.mp3` e recebe um `ArrayBuffer` do carregamento atual. Atualizar a simulação e as asserções para o formato em memória quando for trabalhar no áudio. A falha isolada não confirma defeito na reprodução. O teste imprime muitos bytes em caso de erro, portanto limitar a saída.
 - **Prioridade.** Aguardar a próxima solicitação funcional do usuário para o modo interativo. Antes de publicar, conferir as pendências da seção 63, os recursos versionados e os vídeos externos. Reservar bitrate, versões adaptativas e demais otimizações para a etapa final.
+
+## 75. Personalização do visitante e navegação na ilha - 18/12/2026
+
+- O visitante abre o cartão clicando em si mesmo ou no distintivo inferior. O rodapé do cartão fica vazio. A barra de navegação superior mantém apenas o retorno ao portfólio. Saíram os botões superiores de edição e inventário, o mapa e o iglu. A tecla F2 continua disponível. O quadro do Café só vira. A roupa de anaxts9 nas quatro salas usa os itens 224 e 657 do cartão.
+- O jornal abre pelo botão superior esquerdo. As seções abertas por ele voltam ao jornal. O índice não inclui Clientes nem Mapa. A moldura usa as referências enviadas, o recorte medido por `scripts/measure-times-edge.mjs` e as dobras do catálogo. A notícia usa o postal 50.
+- O inventário interativo tem 5.340 opções. São 16 cores, 4.372 peças animadas, 66 peças exclusivas do cartão, 18 retratos, 407 fundos e 461 pins e bandeiras. A seleção do modo Guiado continua independente. A busca aceita nome, ID e sinônimos em português. Os títulos originais do pacote são em inglês. Entradas sem nome usam o ID.
+- `src/data/visitorBase.js` mantém a seleção inicial e as chaves especiais. `node scripts/import-visitor.mjs` lê o acervo local e gera `src/data/visitorCatalog.json`, miniaturas, camadas e folhas de animação. Em uma importação do zero, executar também `powershell -File scripts/import-rob.ps1 -Visitor` para aplicar a paleta personalizada à rena. O importador preserva os arquivos da rena já presentes.
+- O jogo carrega imagens sob demanda. Há 34 peças com múltiplas folhas. Para as 36 sem camada de retrato, o cartão mostra uma prévia com os sprites da sala. A classificação de cabelo usa a lista original e uma estimativa pelos nomes das peças adicionais. Objetos de missão, comandos de remoção e registros sem arte utilizável ficam fora do inventário.
+- Verificar com `node scripts/test-visitor.mjs`, `node scripts/test-routes.mjs`, `node scripts/test-room-motion.mjs` e `npm run build`. Antes de publicar, recalcular o tamanho e a quantidade de arquivos. A expansão acrescentou mais de 18 mil arquivos de mídia locais. Incluir os recursos de `public/media/ui` e `public/media/penguin/clothes` no versionamento ou preparar a hospedagem correspondente.
+
+## 76. Inventário reduzido do visitante (18/12/2026)
+
+- 494 opções no Interativo. São 453 peças animadas, 16 cores, 24 fundos e o retrato da PH. Pins e bandeiras foram removidos. O modo Guiado mantém sua própria seleção.
+- O filtro Puffles exibe primeiro os 13 companheiros e depois os itens temáticos, incluindo fundos. São 162 entradas já contabilizadas nas 494 opções.
+- A seleção fica em src/data/visitorBase.js e scripts/import-visitor.mjs. O importador usa o acervo local e valida o total antes de gravar o catálogo. Conferir com node scripts/test-visitor.mjs.
